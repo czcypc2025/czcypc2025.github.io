@@ -190,6 +190,14 @@ window.SULIU_DATA = {
       "name": "安卓抖音透-懒洋洋",
       "sort": 2,
       "visible": true
+    },
+    {
+      "id": 2043,
+      "parent_id": 101,
+      "level": 3,
+      "name": "安卓抖音秒",
+      "sort": 3,
+      "visible": true
     }
   ],
   "apps": [
@@ -219,6 +227,21 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "安卓微商软件",
       "desc": "安卓微商软件",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 27,
+      "name": "安卓抖音征服者秒",
+      "category_id": 2043,
+      "version": "41.6.0",
+      "size": "335",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93%E6%8A%96%E9%9F%B3%E5%BE%81%E6%9C%8D%E8%80%85%E7%A7%92.apk",
+      "updated_at": "2026-12-26",
+      "summary": "安卓抖音秒",
+      "desc": "安卓抖音秒",
       "recommended": true,
       "visible": true,
       "downloads": 0
