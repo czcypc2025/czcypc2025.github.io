@@ -229,7 +229,7 @@
             <div class="upload-row">
               <div class="upload-preview" id="bannerPreview">${b.image ? `<img src="${esc(b.image)}" alt="横幅">` : '<span>预览</span>'}</div>
               <div style="flex:1">
-                <div class="inline"><input name="image" id="bannerImage" value="${esc(b.image)}" placeholder="assets/banner-default.svg 或 https://..."><button type="button" class="btn btn-ghost btn-sm" id="uploadBannerBtn">上传图片</button><input type="file" id="bannerFile" accept="image/*" hidden></div>
+                <div class="inline"><input name="image" id="bannerImage" value="${esc(b.image)}" placeholder="assets/banner-shentan.svg 或 https://..."><button type="button" class="btn btn-ghost btn-sm" id="uploadBannerBtn">上传图片</button><input type="file" id="bannerFile" accept="image/*" hidden></div>
                 <div class="hint" style="margin-top:6px">推荐 1200×300 以上宽图，支持 JPG / PNG / WebP / SVG，≤5MB</div>
               </div>
             </div>
@@ -239,7 +239,7 @@
             <label><span>副标题</span><input name="subtitle" value="${esc(b.subtitle)}"></label>
             <label><span>点击跳转链接（留空则不跳转）</span><input name="link" value="${esc(b.link)}" placeholder="https://..."></label>
           </div>
-          <div class="banner-preview" id="bannerLive"><img src="${esc(b.image || 'assets/banner-default.svg')}" alt=""><div><strong>${esc(b.title || '神探系列')}</strong><span>${esc(b.subtitle || '')}</span></div></div>
+          <div class="banner-preview" id="bannerLive"><img src="${esc(b.image || 'assets/banner-shentan.svg')}" alt=""><div><strong>${esc(b.title || '神探系列')}</strong><span>${esc(b.subtitle || '')}</span></div></div>
           <div style="margin-top:16px"><button class="btn btn-primary" type="submit">保存横幅设置</button></div>
         </form>
       </div>
@@ -390,7 +390,7 @@
       q('#uploadBannerBtn').addEventListener('click', e => { e.preventDefault(); q('#bannerFile').click(); });
       q('#bannerImage').addEventListener('input', e => {
         updatePreview('bannerPreview', e.target.value);
-        const img = q('#bannerLive img'); if (img) img.src = e.target.value || 'assets/banner-default.svg';
+        const img = q('#bannerLive img'); if (img) img.src = e.target.value || 'assets/banner-shentan.svg';
       });
       q('#bannerForm').querySelector('[name=title]').addEventListener('input', e => { q('#bannerLive strong').textContent = e.target.value; });
       q('#bannerForm').querySelector('[name=subtitle]').addEventListener('input', e => { q('#bannerLive span').textContent = e.target.value; });

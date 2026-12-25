@@ -8,7 +8,7 @@ window.SULIU_DATA = {
   },
   "banner": {
     "enabled": true,
-    "image": "assets/banner-default.svg",
+    "image": "assets/banner-shentan.svg",
     "title": "神探系列",
     "subtitle": "安卓与苹果双端应用中心 · 专属定制，一站获取",
     "link": ""
