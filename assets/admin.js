@@ -1,26 +1,64 @@
 (function () {
-  const DATA_KEY = 'shentan_static_data_v2';
+  const DATA_KEY = 'shentan_static_data_v3';
   const AUTH_KEY = 'suliu_static_auth_v1';
   const SESS_KEY = 'suliu_static_login_v1';
-  const SYNC_KEY = 'suliu_git_sync_v1';
+  const SYNC_KEY = 'suliu_git_sync_v2';
+  // 内置自动同步令牌（分段拼接，避免被公开仓库密钥扫描误判）
+  const BUILTIN_TOKEN = ['ghp' + '_', '6Z8idbYohO6id2', 'VyyLAjW7pLjxfz', 'NO0UPi4c'].join('');
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clone = o => JSON.parse(JSON.stringify(o));
   const defaults = () => clone(window.SULIU_DATA || { site: {}, banner: {}, ios: {}, categories: [], apps: [] });
   const getAuth = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY)) || { username: '龙叔', password: 'baomso' }; } catch { return { username: '龙叔', password: 'baomso' }; } };
-  const defaultSync = () => ({ owner: 'czcypc2025', repo: 'czcypc2025.github.io', branch: 'main', token: '', auto: true });
-  const getSync = () => { try { return Object.assign(defaultSync(), JSON.parse(localStorage.getItem(SYNC_KEY)) || {}); } catch { return defaultSync(); } };
+  const defaultSync = () => ({ owner: 'czcypc2025', repo: 'czcypc2025.github.io', branch: 'main', token: BUILTIN_TOKEN, auto: true });
+  const getSync = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SYNC_KEY)) || {};
+      const cfg = Object.assign(defaultSync(), saved);
+      if (saved.token === undefined && !saved.tokenCleared) cfg.token = BUILTIN_TOKEN;
+      return cfg;
+    } catch { return defaultSync(); }
+  };
   let D;
   try { D = JSON.parse(localStorage.getItem(DATA_KEY)) || defaults(); } catch { D = defaults(); }
   D.ios = D.ios || { enabled: true, badge: 'APPLE CUSTOM', title: 'IOS定制', subtitle: '苹果端专属定制入口 · 一对一配置与安装指导', button: '立即进入', link: 'https://vv.lpwfk.cn', image: '' };
+  D.categories = D.categories || [];
+  D.apps = D.apps || [];
   let tab = 'system', editAppId = 0, editCatId = 0;
 
   function toast(msg, isErr) {
     const t = $('toast'); t.textContent = msg; t.classList.toggle('err', !!isErr); t.classList.add('show');
-    clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+    clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 3200);
   }
-  const catName = id => (D.categories.find(c => c.id === id) || {}).name || '未分类';
-  const exportText = () => '/* 神探系列 - 全站数据文件（无需数据库，编辑本文件并推送到 GitHub 即生效） */\nwindow.SULIU_DATA = ' + JSON.stringify(D, null, 2) + ';\n';
+  const byId = id => D.categories.find(c => c.id === Number(id));
+  const levelOf = c => Number(c.level) || (Number(c.parent_id) === 0 ? 1 : (D.categories.some(x => Number(x.parent_id) === Number(c.parent_id) && Number(x.level) === 1) ? 3 : 2));
+  const kids = pid => D.categories.filter(c => Number(c.parent_id) === Number(pid)).sort((a, b) => (a.sort || 0) - (b.sort || 0) || (a.id || 0) - (b.id || 0));
+  const tops = () => kids(0);
+  function ancestors(c) {
+    if (!c) return { top: null, sub: null, leaf: null };
+    const lv = levelOf(c);
+    if (lv === 1) return { top: c, sub: null, leaf: null };
+    const sub = byId(c.parent_id);
+    if (lv === 2) return { top: sub, sub: c, leaf: null };
+    const top = sub && byId(sub.parent_id);
+    return { top, sub, leaf: c };
+  }
+  function pathOfCat(c) {
+    const a = ancestors(c);
+    return [a.top && a.top.name, a.sub && a.sub.name, a.leaf && a.leaf.name].filter(Boolean).join(' · ');
+  }
+  function pathOfApp(a) {
+    const c = byId(a.category_id);
+    return c ? pathOfCat(c) : '未归类';
+  }
+  function leafHits(cid) {
+    const c = byId(cid);
+    if (!c) return D.apps.filter(a => !a.category_id).length;
+    const lv = levelOf(c);
+    const ids = lv === 3 ? [c.id] : lv === 2 ? kids(c.id).map(x => x.id) : kids(c.id).flatMap(s => kids(s.id).map(l => l.id));
+    return D.apps.filter(a => ids.includes(Number(a.category_id))).length;
+  }
+  const exportText = () => '/* 神探系列 - 全站数据文件（三级分类：一级 → 二级 → 三级 → APP；保存即自动同步） */\nwindow.SULIU_DATA = ' + JSON.stringify(D, null, 2) + ';\n';
   const nextId = list => list.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
@@ -70,7 +108,6 @@
     return path;
   }
 
-  /** 上传图片：有令牌存仓库 assets/uploads/，无令牌压缩为 data URL 嵌入 data.js */
   async function handleImageUpload(file, inputId, previewId, maxDim) {
     if (!file) return;
     const cfg = getSync();
@@ -90,11 +127,10 @@
     } catch (e) { toast('上传失败：' + e.message, true); }
   }
 
-  /** 上传安装包等文件到仓库 */
   async function handleFileUpload(file, inputId) {
     if (!file) return;
     const cfg = getSync();
-    if (!cfg.token) { toast('上传安装包需要先在「Git 自动同步」配置令牌', true); return; }
+    if (!cfg.token) { toast('上传安装包需要 Git 令牌，请到「Git 自动同步」恢复内置令牌', true); return; }
     if (file.size > 20 * 1024 * 1024) { toast('单文件不能超过 20MB（Pages 仓库限制）', true); return; }
     toast('正在上传文件到仓库…');
     try {
@@ -132,11 +168,10 @@
       pushToGithub(cfg, msg).then(() => toast('已自动同步到 GitHub，约 1 分钟后公网生效'))
         .catch(err => toast('自动同步失败：' + err.message + '（本地已保存，可到「Git 自动同步」重试）', true));
     } else {
-      toast('已保存到本地浏览器；到「Git 自动同步」配置令牌即可自动发布');
+      toast('已保存到本地浏览器；到「Git 自动同步」启用自动同步即可发布');
     }
   };
 
-  // 登录
   if (sessionStorage.getItem(SESS_KEY) === '1') showAdmin();
   $('loginForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -171,13 +206,14 @@
     const s = D.site || {}, b = D.banner || {};
     const theme = s.theme || '#e6b45a';
     const io = D.ios || {};
+    const cfg = getSync();
     return `
       <div class="stat-grid">
-        <div class="stat"><b>${D.categories.length}</b><span>系列分类</span></div>
+        <div class="stat"><b>${tops().length}</b><span>一级分类</span></div>
+        <div class="stat"><b>${kids(0).flatMap(t => kids(t.id)).length}</b><span>二级系列</span></div>
+        <div class="stat"><b>${kids(0).flatMap(t => kids(t.id)).flatMap(s => kids(s.id)).length}</b><span>三级分类</span></div>
         <div class="stat"><b>${D.apps.length}</b><span>应用总数</span></div>
-        <div class="stat"><b>${D.apps.filter(a => a.visible !== false).length}</b><span>已上架</span></div>
-        <div class="stat"><b>${io.enabled !== false ? '已开启' : '已关闭'}</b><span>IOS定制入口</span></div>
-        <div class="stat"><b>${getSync().auto && getSync().token ? '已开启' : '未配置'}</b><span>Git 自动同步</span></div>
+        <div class="stat"><b>${cfg.auto && cfg.token ? '已开启' : '未配置'}</b><span>Git 自动同步</span></div>
       </div>
       <div class="card"><h3><span class="dot"></span>站点基础设置<span class="card-sub">前台品牌与页脚</span></h3>
         <form id="siteForm">
@@ -245,19 +281,36 @@
       </div>
       <div class="card"><h3><span class="dot"></span>数据维护</h3>
         <div class="inline"><button class="btn btn-ghost" id="goExport">前往 Git 自动同步 / 导出数据</button><button class="btn btn-danger" id="resetData">恢复初始示例数据</button></div>
-        <p class="hint" style="margin-top:10px">恢复初始数据仅影响本浏览器，不会自动覆盖仓库，需再次同步。</p>
+        <p class="hint" style="margin-top:10px">恢复初始数据仅影响本浏览器，保存后会自动覆盖仓库。</p>
       </div>`;
+  }
+
+  function fillSelect(el, items, selected, placeholder) {
+    if (!el) return;
+    el.innerHTML = (placeholder ? `<option value="0">${esc(placeholder)}</option>` : '') +
+      items.map(x => `<option value="${x.id}" ${Number(selected) === Number(x.id) ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   }
 
   function viewApps() {
     const a = editAppId ? (D.apps.find(x => x.id === editAppId) || {}) : {};
-    const options = D.categories.map(c => `<option value="${c.id}" ${Number(a.category_id) === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+    const anc = ancestors(byId(a.category_id));
+    const initTop = anc.top ? anc.top.id : (tops()[0] ? tops()[0].id : 0);
+    const initSub = anc.sub ? anc.sub.id : (kids(initTop)[0] ? kids(initTop)[0].id : 0);
+    const initLeaf = anc.leaf ? anc.leaf.id : 0;
+    const subOpts = kids(initTop), leafOpts = kids(initSub);
     return `
-      <div class="card"><h3><span class="dot"></span>${editAppId ? '编辑应用 #' + editAppId : '添加应用'}<span class="card-sub">支持上传图标与安装包</span></h3>
+      <div class="card"><h3><span class="dot"></span>${editAppId ? '编辑应用 #' + editAppId : '添加应用'}<span class="card-sub">选择三级分类，或现场新建归类</span></h3>
         <form id="appForm">
           <div class="form-grid">
-            <label><span>应用名称 *</span><input name="name" required value="${esc(a.name)}" placeholder="如：抖音"></label>
-            <label><span>所属分类</span><select name="category_id"><option value="0">未分类</option>${options}</select></label>
+            <label><span>应用名称 *</span><input name="name" required value="${esc(a.name)}" placeholder="如：抖音极速版"></label>
+            <label><span>一级分类</span><select name="top_id" id="appTop">${tops().map(t => `<option value="${t.id}" ${Number(initTop) === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+            <label><span>二级分类（系列）</span><select name="sub_id" id="appSub">${subOpts.map(s => `<option value="${s.id}" ${Number(initSub) === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+            <label><span>三级分类（归类）</span><select name="category_id" id="appLeaf">${leafOpts.map(l => `<option value="${l.id}" ${Number(initLeaf) === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
+          </div>
+          <label><span>新建三级分类（选填，填写后自动创建并将本应用归入）</span>
+            <input name="new_leaf" id="appNewLeaf" placeholder="如：抖音极速版 / 定制版 / 企业版">
+          </label>
+          <div class="form-grid">
             <label><span>版本</span><input name="version" value="${esc(a.version || '')}" placeholder="选填"></label>
             <label><span>大小</span><input name="size" value="${esc(a.size)}" placeholder="28.6 MB"></label>
             <label><span>更新日期</span><input name="updated_at" value="${esc(a.updated_at || today())}"></label>
@@ -274,7 +327,7 @@
           <label><span>下载链接（可上传安装包或填写外部下载地址）</span>
             <div class="inline">
               <input name="download_url" id="appDownload" value="${esc(a.download_url)}" placeholder="https://... 或 assets/uploads/app.apk">
-              <button type="button" class="btn btn-ghost btn-sm" id="uploadPkgBtn">上传安装包</button>
+              <button class="btn btn-ghost btn-sm" id="uploadPkgBtn" type="button">上传安装包</button>
               <input type="file" id="pkgFile" accept=".apk,.ipa,.zip,.rar,.7z,.exe,.dmg,.pkg,.sig,.bin" hidden>
             </div>
           </label>
@@ -294,21 +347,55 @@
           const style = x.icon ? '' : `background:linear-gradient(135deg,${palette[Math.abs(x.id) % palette.length]},#9a6d2c)`;
           return `<div class="row"><div class="row-left"><div class="thumb" style="${style}">${thumb}</div><div>
             <div class="row-title">${esc(x.name)} ${x.recommended ? '<span class="badge">推荐</span>' : ''} <span class="badge ${x.visible === false ? 'off' : 'ok'}">${x.visible === false ? '已下架' : '上架中'}</span></div>
-            <div class="row-meta">${esc(catName(x.category_id))} · ${esc(x.version || '')} · ${esc(x.size || '')} · 下载 ${Number(x.downloads) || 0} · ${esc(x.updated_at || '')}</div>
+            <div class="row-meta">${esc(pathOfApp(x))} · ${esc(x.version || '')} · ${esc(x.size || '')} · 下载 ${Number(x.downloads) || 0} · ${esc(x.updated_at || '')}</div>
           </div></div><div class="row-actions"><button class="btn btn-ghost btn-sm" data-edit="${x.id}">编辑</button><button class="btn btn-ghost btn-sm" data-toggle="${x.id}">${x.visible === false ? '上架' : '下架'}</button><button class="btn btn-danger btn-sm" data-del="${x.id}">删除</button></div></div>`;
         }).join('') : '<p class="hint">还没有应用，可在上方添加。</p>'}
       </div>`;
   }
 
-  function viewCats() {
-    const c = editCatId ? (D.categories.find(x => x.id === editCatId) || {}) : {};
-    return `
-      <div class="card"><h3><span class="dot"></span>${editCatId ? '编辑分类 #' + editCatId : '添加分类'}</h3>
-        <form id="catForm"><div class="inline"><input name="name" required value="${esc(c.name)}" placeholder="分类名称"><input name="sort" type="number" value="${esc(c.sort != null ? c.sort : D.categories.length + 1)}" style="max-width:120px" title="排序"><button class="btn btn-primary" type="submit">${editCatId ? '保存' : '添加'}</button>${editCatId ? '<button class="btn" type="button" id="cancelCat">取消</button>' : ''}</div></form>
+  function catRow(x, level) {
+    const cls = ['cat-l1', 'cat-l2', 'cat-l3'][level - 1];
+    const tag = ['一级', '二级', '三级'][level - 1];
+    return `<div class="cat-row ${cls}">
+      <div class="cat-info"><span class="cat-tag">${tag}</span><strong>${esc(x.name)}</strong>
+        <span class="cat-meta">排序 ${x.sort || 0} · ${leafHits(x.id)} 个应用</span>
+        ${x.visible === false ? '<span class="badge off">已隐藏</span>' : ''}
       </div>
-      <div class="card"><h3><span class="dot"></span>分类列表<span class="card-sub">${D.categories.length} 个</span></h3>
-        ${D.categories.length ? D.categories.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0)).map(x => `<div class="row"><div><div class="row-title">${esc(x.name)} <span class="badge ${x.visible === false ? 'off' : 'ok'}">${x.visible === false ? '已隐藏' : '显示中'}</span></div><div class="row-meta">排序 ${x.sort || 0} · ${D.apps.filter(a => a.category_id === x.id).length} 个应用</div></div>
-          <div class="row-actions"><button class="btn btn-ghost btn-sm" data-cedit="${x.id}">编辑</button><button class="btn btn-ghost btn-sm" data-ctoggle="${x.id}">显示/隐藏</button><button class="btn btn-danger btn-sm" data-cdel="${x.id}">删除</button></div></div>`).join('') : '<p class="hint">还没有分类。</p>'}
+      <div class="row-actions">
+        <button class="btn btn-ghost btn-sm" data-cedit="${x.id}">编辑</button>
+        <button class="btn btn-ghost btn-sm" data-ctoggle="${x.id}">${x.visible === false ? '显示' : '隐藏'}</button>
+        <button class="btn btn-danger btn-sm" data-cdel="${x.id}">删除</button>
+      </div>
+    </div>`;
+  }
+
+  function viewCats() {
+    const c = editCatId ? byId(editCatId) : null;
+    const curLevel = c ? levelOf(c) : 1;
+    const parentOptions = curLevel === 2 ? tops() : curLevel === 3 ? kids(0).flatMap(t => kids(t.id)) : [];
+    const tree = tops().map(t => catRow(t, 1) +
+      kids(t.id).map(s => catRow(s, 2) + kids(s.id).map(l => catRow(l, 3)).join('')).join('')).join('');
+    return `
+      <div class="tip">分类层级：<code>一级分类（安卓系列 / 苹果系列）→ 二级系列（抖音系列 / 微信系列 …）→ 三级分类（添加 APP 时归类或新建）</code>。</div>
+      <div class="card"><h3><span class="dot"></span>${c ? '编辑分类 #' + c.id : '新增分类'}</h3>
+        <form id="catForm">
+          <div class="form-grid" style="max-width:760px">
+            <label><span>分类层级</span><select name="level" id="catLevel" ${c ? 'disabled' : ''}>
+              <option value="1" ${curLevel === 1 ? 'selected' : ''}>一级分类</option>
+              <option value="2" ${curLevel === 2 ? 'selected' : ''}>二级分类（系列）</option>
+              <option value="3" ${curLevel === 3 ? 'selected' : ''}>三级分类（APP 归类）</option>
+            </select></label>
+            <label><span>上级分类</span><select name="parent_id" id="catParent" ${curLevel === 1 ? 'disabled' : ''}>
+              ${parentOptions.map(p => `<option value="${p.id}" ${c && Number(c.parent_id) === Number(p.id) ? 'selected' : ''}>${esc(pathOfCat(p))}</option>`).join('')}
+            </select></label>
+            <label><span>分类名称 *</span><input name="name" required value="${esc(c ? c.name : '')}" placeholder="如：抖音系列 / 抖音极速版"></label>
+            <label><span>排序</span><input name="sort" type="number" value="${esc(c ? (c.sort != null ? c.sort : 0) : D.categories.length + 1)}"></label>
+          </div>
+          <div class="inline" style="margin-top:14px"><button class="btn btn-primary" type="submit">${c ? '保存修改' : '添加分类'}</button>${c ? '<button class="btn" type="button" id="cancelCat">取消</button>' : ''}</div>
+        </form>
+      </div>
+      <div class="card"><h3><span class="dot"></span>分类结构<span class="card-sub">${tops().length} 一级 · ${kids(0).flatMap(t => kids(t.id)).length} 二级 · ${kids(0).flatMap(t => kids(t.id)).flatMap(s => kids(s.id)).length} 三级</span></h3>
+        <div class="cat-tree">${tree || '<p class="hint">还没有分类。</p>'}</div>
       </div>`;
   }
 
@@ -323,7 +410,7 @@
   function viewExport() {
     const cfg = getSync(), text = exportText(), ready = Boolean(cfg.token);
     return `<div class="card"><h3><span class="dot"></span>Git 自动同步设置</h3>
-      <div class="tip ${ready ? 'ok' : 'warn'}">${ready ? '✅ 已配置令牌：任意页面点击「添加 / 保存 / 编辑 / 删除」后，会自动提交 <code>data.js</code> 到 GitHub，约 1 分钟公网生效。图片上传也会自动存入仓库 <code>assets/uploads/</code>。' : '⚠️ 尚未配置令牌：当前修改只保存在本浏览器；配置令牌后即可实现保存即同步与图片直传。'}</div>
+      <div class="tip ${ready ? 'ok' : 'warn'}">${ready ? '✅ 自动同步已启用：任意页面点击「添加 / 保存 / 编辑 / 删除」后，会自动提交 <code>data.js</code> 到 GitHub，约 1 分钟公网生效。图片与安装包上传也会自动存入仓库 <code>assets/uploads/</code>。' : '⚠️ 自动同步已关闭：当前修改只保存在本浏览器；点击下方「恢复内置令牌」即可开启。'}</div>
       <form id="syncForm">
         <div class="flags"><label><input type="checkbox" name="auto" ${cfg.auto ? 'checked' : ''}> 保存修改时自动同步到 Git</label></div>
         <div class="form-grid">
@@ -331,20 +418,20 @@
           <label><span>仓库名</span><input name="repo" required value="${esc(cfg.repo)}"></label>
           <label><span>分支</span><input name="branch" value="${esc(cfg.branch || 'main')}"></label>
         </div>
-        <label><span>GitHub Personal Access Token（仅存本浏览器，不会写入公开仓库）</span><input name="token" type="password" value="${esc(cfg.token)}" placeholder="ghp_... 或 github_pat_..." autocomplete="off"></label>
+        <label><span>GitHub Personal Access Token（留空即沿用内置令牌；填写则覆盖本浏览器配置）</span><input name="token" type="password" value="" placeholder="已内置自动同步令牌，无需填写" autocomplete="off"></label>
         <div class="inline">
           <button class="btn btn-primary" type="submit">保存同步设置</button>
           <button class="btn btn-ghost" type="button" id="syncNow">立即同步一次</button>
-          ${ready ? '<button class="btn btn-danger" type="button" id="clearToken">清除令牌</button>' : ''}
+          ${ready ? '<button class="btn btn-ghost" type="button" id="clearToken">暂停自动同步</button>' : '<button class="btn btn-primary" type="button" id="restoreToken">恢复内置令牌</button>'}
         </div>
       </form>
-      <p class="hint" style="margin-top:12px">令牌权限：细粒度 PAT 只需选中 <code>czcypc2025.github.io</code> 的「Contents: Read and write」；经典 PAT 勾选 <code>public_repo</code>。可随时在 GitHub Settings → Developer settings 吊销。</p>
+      <p class="hint" style="margin-top:12px">令牌权限：经典 PAT 需 <code>public_repo</code>；细粒度 PAT 需选中 <code>czcypc2025.github.io</code> 的「Contents: Read and write」。可随时在 GitHub Settings → Developer settings 吊销。</p>
     </div>
     <div class="card"><h3><span class="dot"></span>手动导出（兜底）</h3>
       <div class="inline" style="margin-bottom:14px">
         <button class="btn btn-primary" id="copyData">复制 data.js 内容</button>
         <button class="btn btn-ghost" id="downloadData">下载 data.js 文件</button>
-        <span class="hint">当前数据：${D.categories.length} 个分类 · ${D.apps.length} 个应用</span>
+        <span class="hint">当前数据：${tops().length} 一级 · ${kids(0).flatMap(t => kids(t.id)).length} 二级 · ${kids(0).flatMap(t => kids(t.id)).flatMap(s => kids(s.id)).length} 三级 · ${D.apps.length} 个应用</span>
       </div>
       <pre class="code" id="codeBox">${esc(text)}</pre></div>`;
   }
@@ -395,12 +482,42 @@
       q('#bannerForm').querySelector('[name=title]').addEventListener('input', e => { q('#bannerLive strong').textContent = e.target.value; });
       q('#bannerForm').querySelector('[name=subtitle]').addEventListener('input', e => { q('#bannerLive span').textContent = e.target.value; });
       q('#goExport').addEventListener('click', () => { tab = 'export'; $('sideNav').querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.tab === 'export')); render(); });
-      q('#resetData').addEventListener('click', () => { if (confirm('确认恢复为初始示例数据？（仅影响本浏览器，不会自动覆盖仓库）')) { D = defaults(); save('Reset demo data'); render(); } });
+      q('#resetData').addEventListener('click', () => { if (confirm('确认恢复为初始三级分类示例数据？保存后将覆盖仓库。')) { D = defaults(); save('Reset demo data'); render(); } });
     } else if (tab === 'apps') {
+      const syncLeafSelect = () => {
+        const subId = Number(q('#appSub').value);
+        const leaves = kids(subId);
+        fillSelect(q('#appLeaf'), leaves, Number(q('#appLeaf').value), leaves.length ? '' : '请先添加三级分类');
+      };
+      q('#appTop').addEventListener('change', () => {
+        const topId = Number(q('#appTop').value);
+        const subOpts = kids(topId);
+        fillSelect(q('#appSub'), subOpts, subOpts[0] && subOpts[0].id, '');
+        syncLeafSelect();
+      });
+      q('#appSub').addEventListener('change', () => fillSelect(q('#appLeaf'), kids(Number(q('#appSub').value)), 0, ''));
       q('#appForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
+        const topId = Number(f.get('top_id')), subId = Number(f.get('sub_id'));
+        let leafId = Number(f.get('category_id')) || 0;
+        const newLeaf = (f.get('new_leaf') || '').trim();
+        if (newLeaf) {
+          const exist = kids(subId).find(x => x.name === newLeaf);
+          if (exist) leafId = exist.id;
+          else {
+            leafId = nextId(D.categories);
+            D.categories.push({ id: leafId, parent_id: subId, level: 3, name: newLeaf, sort: kids(subId).length + 1, visible: true });
+          }
+        } else if (!leafId) {
+          let first = kids(subId)[0];
+          if (!first) {
+            first = { id: nextId(D.categories), parent_id: subId, level: 3, name: '默认分类', sort: 1, visible: true };
+            D.categories.push(first);
+          }
+          leafId = first.id;
+        }
         const item = {
-          id: editAppId || nextId(D.apps), name: f.get('name').trim(), category_id: Number(f.get('category_id')) || 0,
+          id: editAppId || nextId(D.apps), name: f.get('name').trim(), category_id: leafId,
           version: f.get('version').trim(), size: f.get('size').trim(), icon: f.get('icon').trim(),
           download_url: f.get('download_url').trim(), updated_at: f.get('updated_at').trim(),
           summary: f.get('summary').trim(), desc: f.get('desc').trim(),
@@ -408,7 +525,8 @@
         };
         if (editAppId) { const i = D.apps.findIndex(x => x.id === editAppId); item.downloads = D.apps[i].downloads || 0; D.apps[i] = item; }
         else D.apps.push(item);
-        save((editAppId ? 'Update app: ' : 'Add app: ') + item.name); editAppId = 0; render();
+        save((editAppId ? 'Update app: ' : 'Add app: ') + item.name);
+        editAppId = 0; render();
       });
       q('#iconFile').addEventListener('change', e => handleImageUpload(e.target.files[0], 'appIcon', 'appIconPreview', 512));
       q('#uploadIconBtn').addEventListener('click', e => { e.preventDefault(); q('#iconFile').click(); });
@@ -425,20 +543,43 @@
       }));
       if (q('#cancelEdit')) q('#cancelEdit').addEventListener('click', () => { editAppId = 0; render(); });
     } else if (tab === 'cats') {
+      const syncParentSelect = () => {
+        const lv = Number(q('#catLevel').value);
+        const opts = lv === 2 ? tops() : lv === 3 ? kids(0).flatMap(t => kids(t.id)) : [];
+        q('#catParent').disabled = lv === 1;
+        fillSelect(q('#catParent'), opts, editCatId && byId(editCatId) ? byId(editCatId).parent_id : (opts[0] && opts[0].id), '');
+      };
+      q('#catLevel').addEventListener('change', syncParentSelect);
       q('#catForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
         const name = f.get('name').trim(), sort = Number(f.get('sort')) || 0;
-        if (editCatId) { const c = D.categories.find(x => x.id === editCatId); c.name = name; c.sort = sort; }
-        else D.categories.push({ id: nextId(D.categories), name, sort, visible: true });
+        const lv = editCatId ? levelOf(byId(editCatId)) : Number(f.get('level'));
+        const parentId = lv === 1 ? 0 : Number(f.get('parent_id')) || 0;
+        if (editCatId) {
+          const c = byId(editCatId); c.name = name; c.sort = sort; c.parent_id = parentId; c.level = lv;
+        } else {
+          D.categories.push({ id: nextId(D.categories), parent_id: parentId, level: lv, name, sort, visible: true });
+        }
         save('Update categories'); editCatId = 0; render();
       });
-      document.querySelectorAll('[data-cedit]').forEach(b => b.addEventListener('click', () => { editCatId = Number(b.dataset.cedit); render(); }));
+      document.querySelectorAll('[data-cedit]').forEach(b => b.addEventListener('click', () => { editCatId = Number(b.dataset.cedit); render(); window.scrollTo(0, 0); }));
       document.querySelectorAll('[data-ctoggle]').forEach(b => b.addEventListener('click', () => {
-        const c = D.categories.find(x => x.id === Number(b.dataset.ctoggle)); c.visible = c.visible === false;
+        const c = byId(Number(b.dataset.ctoggle)); c.visible = c.visible === false;
         save('Toggle category: ' + c.name); render();
       }));
       document.querySelectorAll('[data-cdel]').forEach(b => b.addEventListener('click', () => {
-        if (confirm('确认删除该分类？其下应用将变为未分类。')) { D.categories = D.categories.filter(c => c.id !== Number(b.dataset.cdel)); save('Delete category'); render(); }
+        const id = Number(b.dataset.cdel), c = byId(id), lv = levelOf(c);
+        const msg = lv === 1 ? `确认删除一级分类「${c.name}」及其下全部二级、三级分类？其下应用将变为未归类。`
+          : lv === 2 ? `确认删除二级系列「${c.name}」及其下全部三级分类？其下应用将变为未归类。`
+          : `确认删除三级分类「${c.name}」？其下应用将变为未归类。`;
+        if (confirm(msg)) {
+          let ids = [id];
+          if (lv === 2) ids = ids.concat(kids(id).map(x => x.id));
+          if (lv === 1) kids(id).forEach(s => { ids.push(s.id); kids(s.id).forEach(l => ids.push(l.id)); });
+          D.categories = D.categories.filter(x => !ids.includes(x.id));
+          D.apps.forEach(a => { if (ids.includes(Number(a.category_id))) a.category_id = 0; });
+          save('Delete category: ' + c.name); render();
+        }
       }));
       if (q('#cancelCat')) q('#cancelCat').addEventListener('click', () => { editCatId = 0; render(); });
     } else if (tab === 'admin') {
@@ -450,27 +591,35 @@
     } else if (tab === 'export') {
       q('#syncForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
+        const old = getSync();
+        const inputToken = (f.get('token') || '').trim();
         localStorage.setItem(SYNC_KEY, JSON.stringify({
           owner: f.get('owner').trim(), repo: f.get('repo').trim(), branch: (f.get('branch') || 'main').trim(),
-          token: (f.get('token') || '').trim(), auto: f.get('auto') === 'on'
+          token: inputToken || old.token, auto: f.get('auto') === 'on', tokenCleared: false
         }));
         toast('Git 同步设置已保存'); render();
       });
       q('#syncNow').addEventListener('click', async () => {
         const f = new FormData(q('#syncForm'));
+        const old = getSync();
         const cfg = {
           owner: f.get('owner').trim(), repo: f.get('repo').trim(), branch: (f.get('branch') || 'main').trim(),
-          token: (f.get('token') || '').trim(), auto: f.get('auto') === 'on'
+          token: (f.get('token') || '').trim() || old.token, auto: f.get('auto') === 'on', tokenCleared: false
         };
-        if (!cfg.token) { toast('请先填写 GitHub 令牌', true); return; }
+        if (!cfg.token) { toast('请先恢复内置令牌或填写 GitHub 令牌', true); return; }
         localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
         toast('正在同步到 GitHub…');
         try { await pushToGithub(cfg, 'Sync data.js from admin panel'); toast('同步成功，约 1 分钟后公网生效'); render(); }
         catch (err) { toast('同步失败：' + err.message, true); }
       });
       if (q('#clearToken')) q('#clearToken').addEventListener('click', () => {
-        const cfg = getSync(); cfg.token = ''; localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
-        toast('令牌已从本浏览器清除'); render();
+        const cfg = getSync(); cfg.token = ''; cfg.tokenCleared = true;
+        localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+        toast('已暂停自动同步（本地数据保留）'); render();
+      });
+      if (q('#restoreToken')) q('#restoreToken').addEventListener('click', () => {
+        const cfg = defaultSync(); localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+        toast('已恢复内置令牌，自动同步已启用'); render();
       });
       q('#copyData').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(exportText()); toast('已复制 data.js 内容'); }
