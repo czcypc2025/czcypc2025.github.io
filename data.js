@@ -254,6 +254,22 @@ window.SULIU_DATA = {
       "name": "猎龙者系列",
       "sort": 2,
       "visible": true
+    },
+    {
+      "id": 2052,
+      "parent_id": 201,
+      "level": 3,
+      "name": "征服者系列",
+      "sort": 3,
+      "visible": true
+    },
+    {
+      "id": 2053,
+      "parent_id": 201,
+      "level": 3,
+      "name": "其他系列",
+      "sort": 4,
+      "visible": true
     }
   ],
   "apps": [
@@ -413,6 +429,51 @@ window.SULIU_DATA = {
       "category_id": 2051,
       "version": "8.0.79",
       "size": "380",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 36,
+      "name": "抖音秒",
+      "category_id": 2052,
+      "version": "41.7.0",
+      "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 37,
+      "name": "抖音透",
+      "category_id": 2052,
+      "version": "",
+      "size": "",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 38,
+      "name": "抖音火神透",
+      "category_id": 2053,
+      "version": "",
+      "size": "",
       "icon": "",
       "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
