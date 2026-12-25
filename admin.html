@@ -11,9 +11,9 @@
   <form class="login-card" id="loginForm">
     <div class="login-logo">溯</div>
     <h1>溯流APP下载 · 管理入口</h1>
-    <p class="login-sub">本地数据管理（无需数据库）</p>
-    <label>管理员帐号<input id="user" value="" placeholder="请输入帐号" autocomplete="username"></label>
-    <label>密码<input id="pass" type="password" placeholder="请输入密码" autocomplete="current-password"></label>
+    <p class="login-sub">静态托管 · 无需数据库 · 保存即自动同步到 Git</p>
+    <label><span>管理员帐号</span><input id="user" placeholder="请输入帐号" autocomplete="username"></label>
+    <label><span>密码</span><input id="pass" type="password" placeholder="请输入密码" autocomplete="current-password"></label>
     <div class="login-err" id="loginErr"></div>
     <button class="btn btn-primary btn-block" type="submit">登录管理</button>
     <a class="back-link" href="index.html">← 返回前台</a>
@@ -22,18 +22,23 @@
 
 <div id="adminView" class="app" style="display:none">
   <aside class="side">
-    <div class="side-brand"><span class="mark">溯</span><span>溯流管理后台</span></div>
+    <div class="side-brand"><span class="mark">溯</span><span>溯流管理后台<small>STATIC · GITHUB PAGES</small></span></div>
+    <div class="side-label">内容管理</div>
     <nav class="side-nav" id="sideNav">
-      <button data-tab="apps" class="active">APP 详情管理</button>
-      <button data-tab="cats">APP 分类管理</button>
-      <button data-tab="banner">横幅与站点设置</button>
-      <button data-tab="admin">管理员</button>
-      <button data-tab="export">同步到 Git</button>
+      <button data-tab="system" class="active"><span class="ico">⚙</span>系统设置</button>
+      <button data-tab="apps"><span class="ico">▣</span>APP 详情管理</button>
+      <button data-tab="cats"><span class="ico">☰</span>APP 分类管理</button>
+      <div class="side-label" style="margin-top:14px">平台</div>
+      <button data-tab="export"><span class="ico">↗</span>Git 自动同步</button>
+      <button data-tab="admin"><span class="ico">◈</span>管理员</button>
     </nav>
     <div class="side-foot"><a href="index.html" target="_blank">查看前台 ↗</a><button id="logoutBtn">退出登录</button></div>
   </aside>
   <main class="main">
-    <header class="main-head"><h2 id="pageTitle">APP 详情管理</h2><span class="hint" id="saveHint">配置 Git 令牌后，所有修改保存即自动同步到 GitHub Pages</span></header>
+    <header class="main-head">
+      <h2 id="pageTitle">系统设置</h2>
+      <span class="hint" id="saveHint">配置 Git 令牌后，所有修改保存即自动同步到 GitHub Pages</span>
+    </header>
     <section class="panel" id="panel"></section>
   </main>
 </div>

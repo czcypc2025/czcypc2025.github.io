@@ -19,7 +19,11 @@
     clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  // 站点与横幅
+  // 主题色与站点信息
+  if (site.theme) {
+    document.documentElement.style.setProperty('--primary', site.theme);
+    document.documentElement.style.setProperty('--primary-dark', site.theme);
+  }
   document.title = (site.name || '溯流APP下载') + ' · 精选应用下载';
   $('siteName').textContent = site.name || '溯流APP下载';
   $('siteTagline').textContent = site.tagline || '精选应用 · 安全下载';

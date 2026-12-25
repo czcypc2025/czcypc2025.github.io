@@ -3,7 +3,7 @@ window.SULIU_DATA = {
   "site": {
     "name": "溯流APP下载",
     "tagline": "精选应用 · 安全下载",
-    "footer": "© 2026 溯流APP· SL"
+    "footer": "© 2026 溯流APP下载 · 本页面由 GitHub Pages 静态托管"
   },
   "banner": {
     "enabled": true,
@@ -13,30 +13,10 @@ window.SULIU_DATA = {
     "link": ""
   },
   "categories": [
-    {
-      "id": 1,
-      "name": "实用工具",
-      "sort": 1,
-      "visible": true
-    },
-    {
-      "id": 2,
-      "name": "效率办公",
-      "sort": 2,
-      "visible": true
-    },
-    {
-      "id": 3,
-      "name": "影音娱乐",
-      "sort": 3,
-      "visible": true
-    },
-    {
-      "id": 4,
-      "name": "社交沟通",
-      "sort": 4,
-      "visible": true
-    }
+    { "id": 1, "name": "实用工具", "sort": 1, "visible": true },
+    { "id": 2, "name": "效率办公", "sort": 2, "visible": true },
+    { "id": 3, "name": "影音娱乐", "sort": 3, "visible": true },
+    { "id": 4, "name": "社交沟通", "sort": 4, "visible": true }
   ],
   "apps": [
     {
