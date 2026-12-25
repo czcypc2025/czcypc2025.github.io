@@ -184,14 +184,6 @@ window.SULIU_DATA = {
       "visible": true
     },
     {
-      "id": 2042,
-      "parent_id": 101,
-      "level": 3,
-      "name": "安卓抖音透-懒洋洋",
-      "sort": 2,
-      "visible": true
-    },
-    {
       "id": 2043,
       "parent_id": 101,
       "level": 3,
@@ -213,6 +205,14 @@ window.SULIU_DATA = {
       "level": 3,
       "name": "安卓微信秒",
       "sort": 2,
+      "visible": true
+    },
+    {
+      "id": 2046,
+      "parent_id": 1,
+      "level": 2,
+      "name": "QQ 系列",
+      "sort": 25,
       "visible": true
     }
   ],
