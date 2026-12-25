@@ -198,13 +198,29 @@ window.SULIU_DATA = {
       "name": "安卓抖音秒",
       "sort": 3,
       "visible": true
+    },
+    {
+      "id": 2044,
+      "parent_id": 101,
+      "level": 3,
+      "name": "安卓抖音透",
+      "sort": 4,
+      "visible": true
+    },
+    {
+      "id": 2045,
+      "parent_id": 102,
+      "level": 3,
+      "name": "安卓微信秒",
+      "sort": 2,
+      "visible": true
     }
   ],
   "apps": [
     {
       "id": 25,
       "name": "安卓抖音透-懒洋洋",
-      "category_id": 2042,
+      "category_id": 2044,
       "version": "41.7.0",
       "size": "295",
       "icon": "",
@@ -242,6 +258,21 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "安卓抖音秒",
       "desc": "安卓抖音秒",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 28,
+      "name": "安卓WX霸王龙秒",
+      "category_id": 2045,
+      "version": "8.0.79",
+      "size": "332",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93WX%E9%9C%B8%E7%8E%8B%E9%BE%99%E7%A7%92.apk",
+      "updated_at": "2026-12-26",
+      "summary": "微信秒",
+      "desc": "微信秒",
       "recommended": true,
       "visible": true,
       "downloads": 0
