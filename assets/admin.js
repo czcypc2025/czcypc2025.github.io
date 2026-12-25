@@ -1,17 +1,18 @@
 (function () {
-  const DATA_KEY = 'suliu_static_data_v1';
+  const DATA_KEY = 'shentan_static_data_v2';
   const AUTH_KEY = 'suliu_static_auth_v1';
   const SESS_KEY = 'suliu_static_login_v1';
   const SYNC_KEY = 'suliu_git_sync_v1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clone = o => JSON.parse(JSON.stringify(o));
-  const defaults = () => clone(window.SULIU_DATA || { site: {}, banner: {}, categories: [], apps: [] });
+  const defaults = () => clone(window.SULIU_DATA || { site: {}, banner: {}, ios: {}, categories: [], apps: [] });
   const getAuth = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY)) || { username: '龙叔', password: 'baomso' }; } catch { return { username: '龙叔', password: 'baomso' }; } };
   const defaultSync = () => ({ owner: 'czcypc2025', repo: 'czcypc2025.github.io', branch: 'main', token: '', auto: true });
   const getSync = () => { try { return Object.assign(defaultSync(), JSON.parse(localStorage.getItem(SYNC_KEY)) || {}); } catch { return defaultSync(); } };
   let D;
   try { D = JSON.parse(localStorage.getItem(DATA_KEY)) || defaults(); } catch { D = defaults(); }
+  D.ios = D.ios || { enabled: true, badge: 'APPLE CUSTOM', title: 'IOS定制', subtitle: '苹果端专属定制入口 · 一对一配置与安装指导', button: '立即进入', link: 'https://vv.lpwfk.cn', image: '' };
   let tab = 'system', editAppId = 0, editCatId = 0;
 
   function toast(msg, isErr) {
@@ -19,7 +20,7 @@
     clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 3000);
   }
   const catName = id => (D.categories.find(c => c.id === id) || {}).name || '未分类';
-  const exportText = () => '/* 溯流APP下载 - 全站数据文件（无需数据库，编辑本文件并推送到 GitHub 即生效） */\nwindow.SULIU_DATA = ' + JSON.stringify(D, null, 2) + ';\n';
+  const exportText = () => '/* 神探系列 - 全站数据文件（无需数据库，编辑本文件并推送到 GitHub 即生效） */\nwindow.SULIU_DATA = ' + JSON.stringify(D, null, 2) + ';\n';
   const nextId = list => list.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
@@ -168,19 +169,21 @@
 
   function viewSystem() {
     const s = D.site || {}, b = D.banner || {};
-    const theme = s.theme || '#2563eb';
+    const theme = s.theme || '#e6b45a';
+    const io = D.ios || {};
     return `
       <div class="stat-grid">
-        <div class="stat"><b>${D.categories.length}</b><span>分类总数</span></div>
+        <div class="stat"><b>${D.categories.length}</b><span>系列分类</span></div>
         <div class="stat"><b>${D.apps.length}</b><span>应用总数</span></div>
         <div class="stat"><b>${D.apps.filter(a => a.visible !== false).length}</b><span>已上架</span></div>
+        <div class="stat"><b>${io.enabled !== false ? '已开启' : '已关闭'}</b><span>IOS定制入口</span></div>
         <div class="stat"><b>${getSync().auto && getSync().token ? '已开启' : '未配置'}</b><span>Git 自动同步</span></div>
       </div>
       <div class="card"><h3><span class="dot"></span>站点基础设置<span class="card-sub">前台品牌与页脚</span></h3>
         <form id="siteForm">
           <div class="form-grid">
-            <label><span>站点名称</span><input name="name" value="${esc(s.name)}" placeholder="溯流APP下载"></label>
-            <label><span>副标语</span><input name="tagline" value="${esc(s.tagline)}" placeholder="精选应用 · 安全下载"></label>
+            <label><span>站点名称</span><input name="name" value="${esc(s.name)}" placeholder="神探系列"></label>
+            <label><span>副标语</span><input name="tagline" value="${esc(s.tagline)}" placeholder="专属定制 · 精选应用"></label>
           </div>
           <label><span>页脚文字</span><input name="footer" value="${esc(s.footer)}"></label>
           <label><span>主题强调色</span>
@@ -190,6 +193,33 @@
             </div>
           </label>
           <button class="btn btn-primary" type="submit">保存基础设置</button>
+        </form>
+      </div>
+      <div class="card"><h3><span class="dot"></span>IOS定制<span class="card-sub">首页专属入口卡片</span></h3>
+        <form id="iosForm">
+          <div class="flags"><label><input type="checkbox" name="enabled" ${io.enabled !== false ? 'checked' : ''}> 首页显示 IOS定制入口</label></div>
+          <div class="form-grid">
+            <label><span>角标文字</span><input name="badge" value="${esc(io.badge || 'APPLE CUSTOM')}"></label>
+            <label><span>标题</span><input name="title" value="${esc(io.title || 'IOS定制')}"></label>
+            <label><span>按钮文案</span><input name="button" value="${esc(io.button || '立即进入')}"></label>
+            <label><span>入口链接 *</span><input name="link" value="${esc(io.link || 'https://vv.lpwfk.cn')}" placeholder="https://vv.lpwfk.cn"></label>
+          </div>
+          <label><span>副标题说明</span><input name="subtitle" value="${esc(io.subtitle)}"></label>
+          <label><span>卡片背景图（可选，上传或填写图片地址）</span>
+            <div class="upload-row">
+              <div class="upload-preview" id="iosPreview">${io.image ? `<img src="${esc(io.image)}" alt="预览">` : '<span>无</span>'}</div>
+              <div style="flex:1">
+                <div class="inline"><input name="image" id="iosImage" value="${esc(io.image || '')}" placeholder="留空使用默认暗金背景"><button type="button" class="btn btn-ghost btn-sm" id="uploadIosBtn">上传背景图</button><input type="file" id="iosFile" accept="image/*" hidden></div>
+                <div class="hint" style="margin-top:6px">推荐宽图，支持 JPG / PNG / WebP / SVG，≤5MB</div>
+              </div>
+            </div>
+          </label>
+          <div class="ios-preview" id="iosLive">
+            ${io.image ? `<img src="${esc(io.image)}" alt="">` : ''}
+            <div class="ip-left"><span class="ip-badge" id="iosLiveBadge">${esc(io.badge || 'APPLE CUSTOM')}</span><strong id="iosLiveTitle">${esc(io.title || 'IOS定制')}</strong><span class="ip-sub" id="iosLiveSub">${esc(io.subtitle || '')}</span></div>
+            <span class="ip-btn" id="iosLiveBtn">${esc(io.button || '立即进入')} →</span>
+          </div>
+          <div style="margin-top:16px"><button class="btn btn-primary" type="submit">保存 IOS定制设置</button></div>
         </form>
       </div>
       <div class="card"><h3><span class="dot"></span>顶部广告横幅<span class="card-sub">首页顶部展示</span></h3>
@@ -209,7 +239,7 @@
             <label><span>副标题</span><input name="subtitle" value="${esc(b.subtitle)}"></label>
             <label><span>点击跳转链接（留空则不跳转）</span><input name="link" value="${esc(b.link)}" placeholder="https://..."></label>
           </div>
-          <div class="banner-preview" id="bannerLive"><img src="${esc(b.image || 'assets/banner-default.svg')}" alt=""><div><strong>${esc(b.title || '溯流APP下载')}</strong><span>${esc(b.subtitle || '')}</span></div></div>
+          <div class="banner-preview" id="bannerLive"><img src="${esc(b.image || 'assets/banner-default.svg')}" alt=""><div><strong>${esc(b.title || '神探系列')}</strong><span>${esc(b.subtitle || '')}</span></div></div>
           <div style="margin-top:16px"><button class="btn btn-primary" type="submit">保存横幅设置</button></div>
         </form>
       </div>
@@ -226,9 +256,9 @@
       <div class="card"><h3><span class="dot"></span>${editAppId ? '编辑应用 #' + editAppId : '添加应用'}<span class="card-sub">支持上传图标与安装包</span></h3>
         <form id="appForm">
           <div class="form-grid">
-            <label><span>应用名称 *</span><input name="name" required value="${esc(a.name)}" placeholder="如：溯流工具箱"></label>
+            <label><span>应用名称 *</span><input name="name" required value="${esc(a.name)}" placeholder="如：抖音"></label>
             <label><span>所属分类</span><select name="category_id"><option value="0">未分类</option>${options}</select></label>
-            <label><span>版本</span><input name="version" value="${esc(a.version || '1.0.0')}" placeholder="1.0.0"></label>
+            <label><span>版本</span><input name="version" value="${esc(a.version || '')}" placeholder="选填"></label>
             <label><span>大小</span><input name="size" value="${esc(a.size)}" placeholder="28.6 MB"></label>
             <label><span>更新日期</span><input name="updated_at" value="${esc(a.updated_at || today())}"></label>
           </div>
@@ -259,9 +289,9 @@
       </div>
       <div class="card"><h3><span class="dot"></span>应用列表<span class="card-sub">${D.apps.length} 个</span></h3>
         ${D.apps.length ? D.apps.map(x => {
-          const palette = ['#2563eb', '#0891b2', '#7c3aed', '#ea580c', '#059669', '#db2777'];
+          const palette = ['#e6b45a', '#07c160', '#1677ff', '#00a2ff', '#7c3aed', '#fe2c55'];
           const thumb = x.icon ? `<img src="${esc(x.icon)}" alt="">` : esc((x.name || '?').slice(0, 1));
-          const style = x.icon ? '' : `background:linear-gradient(135deg,${palette[Math.abs(x.id) % palette.length]},#06b6d4)`;
+          const style = x.icon ? '' : `background:linear-gradient(135deg,${palette[Math.abs(x.id) % palette.length]},#9a6d2c)`;
           return `<div class="row"><div class="row-left"><div class="thumb" style="${style}">${thumb}</div><div>
             <div class="row-title">${esc(x.name)} ${x.recommended ? '<span class="badge">推荐</span>' : ''} <span class="badge ${x.visible === false ? 'off' : 'ok'}">${x.visible === false ? '已下架' : '上架中'}</span></div>
             <div class="row-meta">${esc(catName(x.category_id))} · ${esc(x.version || '')} · ${esc(x.size || '')} · 下载 ${Number(x.downloads) || 0} · ${esc(x.updated_at || '')}</div>
@@ -324,9 +354,33 @@
     if (tab === 'system') {
       q('#siteForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
-        D.site = { name: f.get('name').trim(), tagline: f.get('tagline').trim(), footer: f.get('footer').trim(), theme: f.get('theme') || '#2563eb' };
+        D.site = { name: f.get('name').trim(), tagline: f.get('tagline').trim(), footer: f.get('footer').trim(), theme: f.get('theme') || '#e6b45a' };
         save('Update site settings'); render();
       });
+      q('#iosForm').addEventListener('submit', e => {
+        e.preventDefault(); const f = new FormData(e.target);
+        D.ios = {
+          enabled: f.get('enabled') === 'on', badge: f.get('badge').trim(), title: f.get('title').trim(),
+          subtitle: f.get('subtitle').trim(), button: f.get('button').trim(),
+          link: f.get('link').trim() || 'https://vv.lpwfk.cn', image: f.get('image').trim()
+        };
+        save('Update IOS custom entry'); render();
+      });
+      q('#iosFile').addEventListener('change', e => handleImageUpload(e.target.files[0], 'iosImage', 'iosPreview', 1200));
+      q('#uploadIosBtn').addEventListener('click', e => { e.preventDefault(); q('#iosFile').click(); });
+      q('#iosImage').addEventListener('input', e => {
+        updatePreview('iosPreview', e.target.value);
+        const live = q('#iosLive');
+        let img = live.querySelector('img');
+        if (e.target.value) {
+          if (!img) { img = document.createElement('img'); live.insertBefore(img, live.firstChild); }
+          img.src = e.target.value;
+        } else if (img) img.remove();
+      });
+      q('#iosForm').querySelector('[name=title]').addEventListener('input', e => { q('#iosLiveTitle').textContent = e.target.value; });
+      q('#iosForm').querySelector('[name=subtitle]').addEventListener('input', e => { q('#iosLiveSub').textContent = e.target.value; });
+      q('#iosForm').querySelector('[name=badge]').addEventListener('input', e => { q('#iosLiveBadge').textContent = e.target.value; });
+      q('#iosForm').querySelector('[name=button]').addEventListener('input', e => { q('#iosLiveBtn').textContent = e.target.value + ' →'; });
       q('#bannerForm').addEventListener('submit', e => {
         e.preventDefault(); const f = new FormData(e.target);
         D.banner = { enabled: f.get('enabled') === 'on', image: f.get('image').trim(), link: f.get('link').trim(), title: f.get('title').trim(), subtitle: f.get('subtitle').trim() };

@@ -1,68 +1,40 @@
-/* 溯流APP下载 - 全站数据文件（无需数据库，编辑本文件并推送到 GitHub 即生效） */
+/* 神探系列 - 全站数据文件（无需数据库，编辑本文件并推送到 GitHub 即生效） */
 window.SULIU_DATA = {
   "site": {
-    "name": "溯流APP下载",
-    "tagline": "精选应用 · 安全下载",
-    "footer": "© 2026 溯流APP下载 · 本页面由 GitHub Pages 静态托管"
+    "name": "神探系列",
+    "tagline": "专属定制 · 精选应用",
+    "footer": "© 2026 神探系列 · 本页面由 GitHub Pages 静态托管",
+    "theme": "#e6b45a"
   },
   "banner": {
     "enabled": true,
     "image": "assets/banner-default.svg",
-    "title": "溯流APP下载",
-    "subtitle": "汇聚实用应用，一键获取最新版",
+    "title": "神探系列",
+    "subtitle": "安卓与苹果双端应用中心 · 专属定制，一站获取",
     "link": ""
   },
+  "ios": {
+    "enabled": true,
+    "badge": "APPLE CUSTOM",
+    "title": "IOS定制",
+    "subtitle": "苹果端专属定制入口 · 一对一配置与安装指导",
+    "button": "立即进入",
+    "link": "https://vv.lpwfk.cn",
+    "image": ""
+  },
   "categories": [
-    { "id": 1, "name": "实用工具", "sort": 1, "visible": true },
-    { "id": 2, "name": "效率办公", "sort": 2, "visible": true },
-    { "id": 3, "name": "影音娱乐", "sort": 3, "visible": true },
-    { "id": 4, "name": "社交沟通", "sort": 4, "visible": true }
+    { "id": 1, "name": "安卓系列", "sort": 1, "visible": true },
+    { "id": 2, "name": "苹果系列", "sort": 2, "visible": true }
   ],
   "apps": [
-    {
-      "id": 1,
-      "name": "溯流工具箱",
-      "category_id": 1,
-      "version": "2.4.0",
-      "size": "28.6 MB",
-      "icon": "",
-      "summary": "常用小工具集合，文件管理、格式转换、快捷清理一站式搞定。",
-      "desc": "溯流工具箱整合了日常高频使用的小型工具：批量重命名、图片压缩、文本处理、网络测速与剪贴板历史。界面简洁，无广告，离线可用。",
-      "download_url": "",
-      "recommended": true,
-      "visible": true,
-      "downloads": 1286,
-      "updated_at": "2026-12-26"
-    },
-    {
-      "id": 2,
-      "name": "溯流笔记",
-      "category_id": 2,
-      "version": "1.8.2",
-      "size": "15.2 MB",
-      "icon": "",
-      "summary": "轻量 Markdown 笔记，支持多端同步与本地备份。",
-      "desc": "支持 Markdown 实时预览、标签分类、全文检索与一键导出 PDF/HTML。数据默认保存在本地，可自行选择同步方式。",
-      "download_url": "",
-      "recommended": true,
-      "visible": true,
-      "downloads": 864,
-      "updated_at": "2026-12-20"
-    },
-    {
-      "id": 3,
-      "name": "溯流播放器",
-      "category_id": 3,
-      "version": "3.1.0",
-      "size": "42.3 MB",
-      "icon": "",
-      "summary": "本地视频音乐播放器，支持常见格式与字幕挂载。",
-      "desc": "硬解码流畅播放，支持倍速、画中画、外挂字幕与播放列表管理，兼容 MP4 / MKV / FLAC / MP3 等主流格式。",
-      "download_url": "",
-      "recommended": false,
-      "visible": true,
-      "downloads": 532,
-      "updated_at": "2026-12-18"
-    }
+    { "id": 11, "name": "抖音", "category_id": 1, "version": "", "size": "", "icon": "", "summary": "安卓端抖音专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 安卓端抖音专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": true, "visible": true, "downloads": 0, "updated_at": "2026-12-26" },
+    { "id": 12, "name": "微信", "category_id": 1, "version": "", "size": "", "icon": "", "summary": "安卓端微信专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 安卓端微信专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": true, "visible": true, "downloads": 0, "updated_at": "2026-12-26" },
+    { "id": 13, "name": "钉钉", "category_id": 1, "version": "", "size": "", "icon": "", "summary": "安卓端钉钉专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 安卓端钉钉专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": false, "visible": true, "downloads": 0, "updated_at": "2026-12-26" },
+    { "id": 14, "name": "支付宝", "category_id": 1, "version": "", "size": "", "icon": "", "summary": "安卓端支付宝专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 安卓端支付宝专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": false, "visible": true, "downloads": 0, "updated_at": "2026-12-26" },
+    { "id": 15, "name": "思语", "category_id": 1, "version": "", "size": "", "icon": "", "summary": "安卓端思语专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 安卓端思语专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": false, "visible": true, "downloads": 0, "updated_at": "2026-12-26" },
+    { "id": 21, "name": "抖音", "category_id": 2, "version": "", "size": "", "icon": "", "summary": "苹果端抖音专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 苹果端抖音专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": true, "visible": true, "downloads": 0, "updated_at": "2026-12-26" },
+    { "id": 22, "name": "微信", "category_id": 2, "version": "", "size": "", "icon": "", "summary": "苹果端微信专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 苹果端微信专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": true, "visible": true, "downloads": 0, "updated_at": "2026-12-26" },
+    { "id": 23, "name": "钉钉", "category_id": 2, "version": "", "size": "", "icon": "", "summary": "苹果端钉钉专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 苹果端钉钉专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": false, "visible": true, "downloads": 0, "updated_at": "2026-12-26" },
+    { "id": 24, "name": "支付宝", "category_id": 2, "version": "", "size": "", "icon": "", "summary": "苹果端支付宝专项版本，详情与获取方式请查看应用说明。", "desc": "神探系列 · 苹果端支付宝专项版本。具体版本信息、安装说明与获取方式以管理员发布内容为准。", "download_url": "", "recommended": false, "visible": true, "downloads": 0, "updated_at": "2026-12-26" }
   ]
 };

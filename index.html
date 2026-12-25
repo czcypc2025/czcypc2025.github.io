@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>溯流APP下载 · 精选应用下载</title>
-<meta name="description" content="溯流APP下载 - 精选应用分类下载，安全便捷获取最新版。">
-<link rel="stylesheet" href="assets/style.css?v=20261226b">
+<title>神探系列 · 专属定制应用中心</title>
+<meta name="description" content="神探系列 - 安卓系列与苹果系列应用分类下载，并提供 IOS 定制入口。">
+<link rel="stylesheet" href="assets/style.css?v=20261226c">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a class="brand" href="index.html">
-      <span class="brand-mark">溯</span>
-      <span><span id="siteName">溯流APP下载</span><small id="siteTagline">精选应用 · 安全下载</small></span>
+      <span class="brand-mark">探</span>
+      <span><span id="siteName">神探系列</span><small id="siteTagline">专属定制 · 精选应用</small></span>
     </a>
     <nav class="topbar-nav">
       <a class="nav-link" href="#apps">应用分类</a>
+      <a class="nav-link ios-nav" id="iosNav" href="https://vv.lpwfk.cn" target="_blank" rel="noopener">IOS定制 ↗</a>
       <a class="nav-link" href="admin.html">管理入口</a>
     </nav>
   </div>
@@ -26,15 +27,34 @@
     <img id="bannerImg" src="assets/banner-default.svg" alt="广告横幅">
     <div class="banner-shade"></div>
     <div class="banner-content">
-      <span class="banner-badge">溯流 · 应用中心</span>
-      <h1 id="bannerTitle">溯流APP下载</h1>
-      <p id="bannerSubtitle">汇聚实用应用，一键获取最新版</p>
+      <span class="banner-badge">SHENTAN SERIES · 应用中心</span>
+      <h1 id="bannerTitle">神探系列</h1>
+      <p id="bannerSubtitle">安卓与苹果双端应用中心 · 专属定制，一站获取</p>
+      <div class="banner-kicker"><span>安卓系列</span><span>苹果系列</span><span>IOS定制</span></div>
     </div>
+  </section>
+
+  <section class="ios-card" id="iosCard">
+    <img class="ios-bg" id="iosBg" src="" alt="" hidden>
+    <div class="ios-deco"></div>
+    <div class="ios-left">
+      <div class="ios-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7 3.6v5.8c0 4.6-3 7.9-7 9.6-4-1.7-7-5-7-9.6V6.1l7-3.6z"/><path d="M9.5 12.2l1.8 1.8 3.5-3.8"/></svg>
+      </div>
+      <div>
+        <span class="ios-badge" id="iosBadge">APPLE CUSTOM</span>
+        <h2 class="ios-title" id="iosTitle">IOS定制</h2>
+        <p class="ios-sub" id="iosSubtitle">苹果端专属定制入口 · 一对一配置与安装指导</p>
+      </div>
+    </div>
+    <a class="ios-btn" id="iosBtn" href="https://vv.lpwfk.cn" target="_blank" rel="noopener">
+      <span id="iosBtnText">立即进入</span><span>→</span>
+    </a>
   </section>
 
   <section id="apps">
     <div class="toolbar">
-      <div class="section-title">APP 分类下载</div>
+      <div class="section-title">APP 分类下载<span class="section-count" id="appCount"></span></div>
       <div class="search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="search" placeholder="搜索应用名称或简介…" autocomplete="off">
@@ -47,7 +67,7 @@
 
 <footer class="footer">
   <div class="wrap footer-inner">
-    <span id="footerText">© 2026 溯流APP下载</span>
+    <span id="footerText">© 2026 神探系列</span>
     <a href="admin.html">管理员入口</a>
   </div>
 </footer>
@@ -72,7 +92,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=20261226b"></script>
-<script src="assets/app.js?v=20261226b"></script>
+<script src="data.js?v=20261226c"></script>
+<script src="assets/app.js?v=20261226c"></script>
 </body>
 </html>
