@@ -8,6 +8,8 @@
   const BUILTIN_TOKEN = ['ghp' + '_', '6Z8idbYohO6id2', 'VyyLAjW7pLjxfz', 'NO0UPi4c'].join('');
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 后台位于 cypc/ 子目录，预览站点根相对路径时需补 ../
+  const assetUrl = p => p && !/^(https?:|data:|\/)/i.test(p) ? '../' + p : p;
   const clone = o => JSON.parse(JSON.stringify(o));
   const defaults = () => clone(window.SULIU_DATA || { site: {}, banner: {}, ios: {}, categories: [], apps: [] });
   const getAuth = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY)) || { username: '龙叔', password: 'baomso' }; } catch { return { username: '龙叔', password: 'baomso' }; } };
@@ -145,7 +147,7 @@
 
   function updatePreview(id, src) {
     const el = $(id); if (!el) return;
-    el.innerHTML = src ? `<img src="${esc(src)}" alt="预览">` : '<span>预览</span>';
+    el.innerHTML = src ? `<img src="${esc(assetUrl(src))}" alt="预览">` : '<span>预览</span>';
   }
 
   async function pushToGithub(cfg, message) {
@@ -273,7 +275,7 @@
           <label><span>副标题说明</span><input name="subtitle" value="${esc(io.subtitle)}"></label>
           <label><span>卡片背景图（可选，上传或填写图片地址）</span>
             <div class="upload-row">
-              <div class="upload-preview" id="iosPreview">${io.image ? `<img src="${esc(io.image)}" alt="预览">` : '<span>无</span>'}</div>
+              <div class="upload-preview" id="iosPreview">${io.image ? `<img src="${esc(assetUrl(io.image))}" alt="预览">` : '<span>无</span>'}</div>
               <div style="flex:1">
                 <div class="inline"><input name="image" id="iosImage" value="${esc(io.image || '')}" placeholder="留空使用默认暗金背景"><button type="button" class="btn btn-ghost btn-sm" id="uploadIosBtn">上传背景图</button><input type="file" id="iosFile" accept="image/*" hidden></div>
                 <div class="hint" style="margin-top:6px">推荐宽图，支持 JPG / PNG / WebP / SVG，≤5MB</div>
@@ -281,7 +283,7 @@
             </div>
           </label>
           <div class="ios-preview" id="iosLive">
-            ${io.image ? `<img src="${esc(io.image)}" alt="">` : ''}
+            ${io.image ? `<img src="${esc(assetUrl(io.image))}" alt="">` : ''}
             <div class="ip-left"><span class="ip-badge" id="iosLiveBadge">${esc(io.badge || 'APPLE CUSTOM')}</span><strong id="iosLiveTitle">${esc(io.title || 'IOS定制')}</strong><span class="ip-sub" id="iosLiveSub">${esc(io.subtitle || '')}</span></div>
             <span class="ip-btn" id="iosLiveBtn">${esc(io.button || '立即进入')} →</span>
           </div>
@@ -293,7 +295,7 @@
           <div class="flags"><label><input type="checkbox" name="enabled" ${b.enabled !== false ? 'checked' : ''}> 显示顶部横幅</label></div>
           <label><span>横幅图片（可上传或填写图片地址）</span>
             <div class="upload-row">
-              <div class="upload-preview" id="bannerPreview">${b.image ? `<img src="${esc(b.image)}" alt="横幅">` : '<span>预览</span>'}</div>
+              <div class="upload-preview" id="bannerPreview">${b.image ? `<img src="${esc(assetUrl(b.image))}" alt="横幅">` : '<span>预览</span>'}</div>
               <div style="flex:1">
                 <div class="inline"><input name="image" id="bannerImage" value="${esc(b.image)}" placeholder="assets/banner-shentan.svg 或 https://..."><button type="button" class="btn btn-ghost btn-sm" id="uploadBannerBtn">上传图片</button><input type="file" id="bannerFile" accept="image/*" hidden></div>
                 <div class="hint" style="margin-top:6px">推荐 1200×300 以上宽图，支持 JPG / PNG / WebP / SVG，≤5MB</div>
@@ -305,7 +307,7 @@
             <label><span>副标题</span><input name="subtitle" value="${esc(b.subtitle)}"></label>
             <label><span>点击跳转链接（留空则不跳转）</span><input name="link" value="${esc(b.link)}" placeholder="https://..."></label>
           </div>
-          <div class="banner-preview" id="bannerLive"><img src="${esc(b.image || 'assets/banner-shentan.svg')}" alt=""><div><strong>${esc(b.title || '神探系列')}</strong><span>${esc(b.subtitle || '')}</span></div></div>
+          <div class="banner-preview" id="bannerLive"><img src="${esc(assetUrl(b.image || 'assets/banner-shentan.svg'))}" alt=""><div><strong>${esc(b.title || '神探系列')}</strong><span>${esc(b.subtitle || '')}</span></div></div>
           <div style="margin-top:16px"><button class="btn btn-primary" type="submit">保存横幅设置</button></div>
         </form>
       </div>
@@ -347,7 +349,7 @@
           </div>
           <label><span>应用图标（上传或填写图片地址，留空显示首字）</span>
             <div class="upload-row">
-              <div class="upload-preview" id="appIconPreview">${a.icon ? `<img src="${esc(a.icon)}" alt="图标">` : '<span>预览</span>'}</div>
+              <div class="upload-preview" id="appIconPreview">${a.icon ? `<img src="${esc(assetUrl(a.icon))}" alt="图标">` : '<span>预览</span>'}</div>
               <div style="flex:1">
                 <div class="inline"><input name="icon" id="appIcon" value="${esc(a.icon)}" placeholder="assets/uploads/... 或 https://..."><button type="button" class="btn btn-ghost btn-sm" id="uploadIconBtn">上传图标</button><input type="file" id="iconFile" accept="image/*" hidden></div>
                 <div class="hint" style="margin-top:6px">推荐正方形图片，支持 JPG / PNG / GIF / WebP / SVG，≤5MB</div>
@@ -373,7 +375,7 @@
       <div class="card"><h3><span class="dot"></span>应用列表<span class="card-sub">${D.apps.length} 个</span></h3>
         ${D.apps.length ? D.apps.map(x => {
           const palette = ['#e6b45a', '#07c160', '#1677ff', '#00a2ff', '#7c3aed', '#fe2c55'];
-          const thumb = x.icon ? `<img src="${esc(x.icon)}" alt="">` : esc((x.name || '?').slice(0, 1));
+          const thumb = x.icon ? `<img src="${esc(assetUrl(x.icon))}" alt="">` : esc((x.name || '?').slice(0, 1));
           const style = x.icon ? '' : `background:linear-gradient(135deg,${palette[Math.abs(x.id) % palette.length]},#9a6d2c)`;
           return `<div class="row"><div class="row-left"><div class="thumb" style="${style}">${thumb}</div><div>
             <div class="row-title">${esc(x.name)} ${x.recommended ? '<span class="badge">推荐</span>' : ''} <span class="badge ${x.visible === false ? 'off' : 'ok'}">${x.visible === false ? '已下架' : '上架中'}</span></div>
@@ -494,7 +496,7 @@
         let img = live.querySelector('img');
         if (e.target.value) {
           if (!img) { img = document.createElement('img'); live.insertBefore(img, live.firstChild); }
-          img.src = e.target.value;
+          img.src = assetUrl(e.target.value);
         } else if (img) img.remove();
       });
       q('#iosForm').querySelector('[name=title]').addEventListener('input', e => { q('#iosLiveTitle').textContent = e.target.value; });
@@ -510,7 +512,7 @@
       q('#uploadBannerBtn').addEventListener('click', e => { e.preventDefault(); q('#bannerFile').click(); });
       q('#bannerImage').addEventListener('input', e => {
         updatePreview('bannerPreview', e.target.value);
-        const img = q('#bannerLive img'); if (img) img.src = e.target.value || 'assets/banner-shentan.svg';
+        const img = q('#bannerLive img'); if (img) img.src = assetUrl(e.target.value || 'assets/banner-shentan.svg');
       });
       q('#bannerForm').querySelector('[name=title]').addEventListener('input', e => { q('#bannerLive strong').textContent = e.target.value; });
       q('#bannerForm').querySelector('[name=subtitle]').addEventListener('input', e => { q('#bannerLive span').textContent = e.target.value; });
@@ -654,7 +656,7 @@
           toast('已从仓库拉取最新数据'); render();
         } catch (err) { toast('拉取失败：' + err.message, true); }
       });
-      q('#openFront').addEventListener('click', () => window.open('index.html?t=' + Date.now(), '_blank', 'noopener'));
+      q('#openFront').addEventListener('click', () => window.open('../index.html?t=' + Date.now(), '_blank', 'noopener'));
       if (q('#clearToken')) q('#clearToken').addEventListener('click', () => {
         const cfg = getSync(); cfg.token = ''; cfg.tokenCleared = true;
         localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));

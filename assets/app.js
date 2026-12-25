@@ -142,7 +142,7 @@
 
     const host = $('sections');
     if (!list.length) {
-      host.innerHTML = '<div class="empty"><strong>暂无匹配应用</strong>换个关键词或分类试试，也可以到管理入口添加应用。</div>';
+      host.innerHTML = '<div class="empty"><strong>暂无匹配应用</strong>换个关键词或分类试试，或联系管理员添加应用。</div>';
       return;
     }
     // 按三级分类分组；无三级归属的并入"未归类"组
