@@ -233,10 +233,10 @@ window.SULIU_DATA = {
     },
     {
       "id": 2049,
-      "parent_id": 2,
-      "level": 2,
+      "parent_id": 201,
+      "level": 3,
       "name": "猎龙者系列",
-      "sort": 27,
+      "sort": 2,
       "visible": true
     }
   ],
@@ -324,6 +324,21 @@ window.SULIU_DATA = {
       "size": "216",
       "icon": "",
       "download_url": "https://hydownload.pan.wo.cn/openapi/download?fid=rLhcH_eMOR2X2ac/1etzOKNCRgtWeEM5KaoJ7JhODBe%2BijwwFfV/YD9WWLHmapl%2BUTwGhyxAKUUzlTm3q3WtY5R%2BD/Dw==",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 31,
+      "name": "抖音透",
+      "category_id": 2049,
+      "version": "41.7.0",
+      "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
       "summary": "",
       "desc": "",
