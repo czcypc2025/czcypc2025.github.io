@@ -230,6 +230,14 @@ window.SULIU_DATA = {
       "name": "安卓思语透",
       "sort": 2,
       "visible": true
+    },
+    {
+      "id": 2049,
+      "parent_id": 2,
+      "level": 2,
+      "name": "猎龙者系列",
+      "sort": 27,
+      "visible": true
     }
   ],
   "apps": [
