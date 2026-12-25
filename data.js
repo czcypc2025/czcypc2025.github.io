@@ -238,6 +238,14 @@ window.SULIU_DATA = {
       "name": "猎龙者系列",
       "sort": 2,
       "visible": true
+    },
+    {
+      "id": 2050,
+      "parent_id": 203,
+      "level": 3,
+      "name": "猎龙者系列",
+      "sort": 2,
+      "visible": true
     }
   ],
   "apps": [
@@ -335,6 +343,36 @@ window.SULIU_DATA = {
       "id": 31,
       "name": "抖音透",
       "category_id": 2049,
+      "version": "41.7.0",
+      "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 32,
+      "name": "抖音秒",
+      "category_id": 2049,
+      "version": "41.7.0",
+      "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 33,
+      "name": "钉钉透",
+      "category_id": 2050,
       "version": "41.7.0",
       "size": "650",
       "icon": "",
