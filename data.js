@@ -3,7 +3,7 @@ window.SULIU_DATA = {
   "site": {
     "name": "神探系列",
     "tagline": "专属定制 · 精选应用",
-    "footer": "© 2026 神探系列 · 本页面由 GitHub Pages 静态托管",
+    "footer": "© 2026 神探出品 必是精品  · 站长 ST - SLIOS",
     "theme": "#e6b45a"
   },
   "banner": {
