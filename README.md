@@ -2,8 +2,8 @@
 
 纯 HTML / CSS / JS 构建，**无需数据库、无需 PHP 服务器**，由 GitHub Pages 直接托管运行。
 
-- 前台首页：`https://czcypc2025.github.io/`
-- 管理入口：`https://czcypc2025.github.io/admin.html`（默认 龙叔 / baomso）
+- 前台首页：`https://st.slios.cn/`（原 `https://czcypc2025.github.io/` 会 301 跳转到自定义域名）
+- 管理入口：`https://st.slios.cn/admin.html`（默认 龙叔 / baomso）
 
 ## 功能
 
@@ -24,7 +24,11 @@
 
 ## 自定义域名
 
-在域名 DNS 添加一条记录：`CNAME  suliu  czcypc2025.github.io`，然后在本仓库根目录新建 `CNAME` 文件，内容为 `suliu.slios.cn`。GitHub Pages 会自动签发 HTTPS 证书。
+已配置自定义域名 `st.slios.cn`：
+
+1. 域名 DNS 添加精确记录：`CNAME  st  czcypc2025.github.io`（精确记录优先于已有的 `*.slios.cn` 泛解析，无需删除泛解析）。
+2. 本仓库根目录 `CNAME` 文件已写入 `st.slios.cn`，Pages 设置中 Custom domain 已设为 `st.slios.cn`。
+3. DNS 生效后 GitHub Pages 自动签发 Let's Encrypt HTTPS 证书（通常 1–10 分钟）。
 
 ## 说明
 
