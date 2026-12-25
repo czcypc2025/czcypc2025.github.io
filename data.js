@@ -9,9 +9,9 @@ window.SULIU_DATA = {
   "banner": {
     "enabled": true,
     "image": "assets/banner-shentan.svg",
-    "title": "神探系列",
-    "subtitle": "安卓与苹果双端应用中心 · 专属定制，一站获取",
-    "link": ""
+    "link": "",
+    "title": "神探出品 精益求精",
+    "subtitle": "安卓与苹果系列  · 全网专供"
   },
   "ios": {
     "enabled": true,
