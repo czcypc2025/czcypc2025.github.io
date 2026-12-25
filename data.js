@@ -214,6 +214,22 @@ window.SULIU_DATA = {
       "name": "QQ 系列",
       "sort": 25,
       "visible": true
+    },
+    {
+      "id": 2047,
+      "parent_id": 2046,
+      "level": 3,
+      "name": "安卓QQ秒",
+      "sort": 1,
+      "visible": true
+    },
+    {
+      "id": 2048,
+      "parent_id": 105,
+      "level": 3,
+      "name": "安卓思语透",
+      "sort": 2,
+      "visible": true
     }
   ],
   "apps": [
@@ -273,6 +289,36 @@ window.SULIU_DATA = {
       "updated_at": "2026-12-26",
       "summary": "微信秒",
       "desc": "微信秒",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 29,
+      "name": "安卓QQ秒",
+      "category_id": 2047,
+      "version": "1.0.0",
+      "size": "335",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93QQ%E7%A7%92_.apk",
+      "updated_at": "2026-12-26",
+      "summary": "安卓QQ秒",
+      "desc": "安卓QQ秒",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 30,
+      "name": "安卓思语透",
+      "category_id": 2048,
+      "version": "1.0.0",
+      "size": "216",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E5%AE%89%E5%8D%93%E6%80%9D%E8%AF%AD%E9%80%8F.apk",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
       "recommended": true,
       "visible": true,
       "downloads": 0
