@@ -246,6 +246,14 @@ window.SULIU_DATA = {
       "name": "猎龙者系列",
       "sort": 2,
       "visible": true
+    },
+    {
+      "id": 2051,
+      "parent_id": 202,
+      "level": 3,
+      "name": "猎龙者系列",
+      "sort": 2,
+      "visible": true
     }
   ],
   "apps": [
@@ -375,6 +383,36 @@ window.SULIU_DATA = {
       "category_id": 2050,
       "version": "41.7.0",
       "size": "650",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 34,
+      "name": "钉钉秒",
+      "category_id": 2050,
+      "version": "",
+      "size": "",
+      "icon": "",
+      "download_url": "https://vv.lpwfk.cn/",
+      "updated_at": "2026-12-26",
+      "summary": "",
+      "desc": "",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
+    },
+    {
+      "id": 35,
+      "name": "微信秒",
+      "category_id": 2051,
+      "version": "8.0.79",
+      "size": "380",
       "icon": "",
       "download_url": "https://vv.lpwfk.cn/",
       "updated_at": "2026-12-26",
