@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溯流APP下载 · 精选应用下载</title>
+<meta name="description" content="溯流APP下载 - 精选应用分类下载，安全便捷获取最新版。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">溯</span>
+      <span><span id="siteName">溯流APP下载</span><small id="siteTagline">精选应用 · 安全下载</small></span>
+    </a>
+    <nav class="topbar-nav">
+      <a class="nav-link" href="#apps">应用分类</a>
+      <a class="nav-link" href="admin.html">管理入口</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="banner" id="banner">
+    <img id="bannerImg" src="assets/banner-default.svg" alt="广告横幅">
+    <div class="banner-shade"></div>
+    <div class="banner-content">
+      <span class="banner-badge">溯流 · 应用中心</span>
+      <h1 id="bannerTitle">溯流APP下载</h1>
+      <p id="bannerSubtitle">汇聚实用应用，一键获取最新版</p>
+    </div>
+  </section>
+
+  <section id="apps">
+    <div class="toolbar">
+      <div class="section-title">APP 分类下载</div>
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="search" placeholder="搜索应用名称或简介…" autocomplete="off">
+      </div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span id="footerText">© 2026 溯流APP下载</span>
+    <a href="admin.html">管理员入口</a>
+  </div>
+</footer>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <div class="icon" id="mIcon"></div>
+      <div>
+        <h2 id="mName"></h2>
+        <div class="card-meta" id="mCat"></div>
+      </div>
+    </div>
+    <div class="modal-specs" id="mSpecs"></div>
+    <p class="modal-desc" id="mDesc"></p>
+    <div class="modal-actions">
+      <a class="btn btn-primary btn-block" id="mDownload" href="javascript:void(0)">立即下载</a>
+      <button class="btn btn-ghost" id="mBack">关闭</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
