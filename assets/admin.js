@@ -3,6 +3,7 @@
   const AUTH_KEY = 'suliu_static_auth_v1';
   const SESS_KEY = 'suliu_static_login_v1';
   const SYNC_KEY = 'suliu_git_sync_v2';
+  const SYNC_STATE_KEY = 'suliu_git_sync_state_v1';
   // 内置自动同步令牌（分段拼接，避免被公开仓库密钥扫描误判）
   const BUILTIN_TOKEN = ['ghp' + '_', '6Z8idbYohO6id2', 'VyyLAjW7pLjxfz', 'NO0UPi4c'].join('');
   const $ = id => document.getElementById(id);
@@ -19,6 +20,8 @@
       return cfg;
     } catch { return defaultSync(); }
   };
+  const getSyncState = () => { try { return JSON.parse(localStorage.getItem(SYNC_STATE_KEY)) || {}; } catch { return {}; } };
+  const setSyncState = (sha, ok) => localStorage.setItem(SYNC_STATE_KEY, JSON.stringify({ at: new Date().toLocaleString(), sha: sha || '', ok: !!ok }));
   let D;
   try { D = JSON.parse(localStorage.getItem(DATA_KEY)) || defaults(); } catch { D = defaults(); }
   D.ios = D.ios || { enabled: true, badge: 'APPLE CUSTOM', title: 'IOS定制', subtitle: '苹果端专属定制入口 · 一对一配置与安装指导', button: '立即进入', link: 'https://vv.lpwfk.cn', image: '' };
@@ -160,13 +163,28 @@
     return rj.commit && rj.commit.sha;
   }
 
+  async function pullFromGithub(cfg) {
+    const path = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data.js?ref=${encodeURIComponent(cfg.branch || 'main')}`;
+    const r = await fetch(path, { headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error('读取远程 data.js 失败（HTTP ' + r.status + '）');
+    const j = await r.json();
+    const bin = atob(String(j.content || '').replace(/\s/g, ''));
+    const txt = new TextDecoder('utf-8').decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    return { data: JSON.parse(txt.slice(txt.indexOf('{'))), sha: j.sha };
+  }
+
   const save = (msg) => {
     localStorage.setItem(DATA_KEY, JSON.stringify(D));
     const cfg = getSync();
     if (cfg.auto && cfg.token) {
       toast('已保存，正在自动同步到 GitHub…');
-      pushToGithub(cfg, msg).then(() => toast('已自动同步到 GitHub，约 1 分钟后公网生效'))
-        .catch(err => toast('自动同步失败：' + err.message + '（本地已保存，可到「Git 自动同步」重试）', true));
+      pushToGithub(cfg, msg).then(sha => {
+        setSyncState(sha, true);
+        toast('已同步到 Git（' + (sha ? sha.slice(0, 7) : 'OK') + '），打开前台即见最新内容');
+      }).catch(err => {
+        setSyncState('', false);
+        toast('自动同步失败：' + err.message + '（本地已保存，可到「Git 自动同步」重试）', true);
+      });
     } else {
       toast('已保存到本地浏览器；到「Git 自动同步」启用自动同步即可发布');
     }
@@ -181,7 +199,19 @@
     } else $('loginErr').textContent = '帐号或密码错误';
   });
   $('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(SESS_KEY); $('adminView').style.display = 'none'; $('loginView').style.display = 'grid'; });
-  function showAdmin() { $('loginView').style.display = 'none'; $('adminView').style.display = 'flex'; render(); }
+  function showAdmin() {
+    $('loginView').style.display = 'none'; $('adminView').style.display = 'flex'; render();
+    const cfg = getSync();
+    if (cfg.token) {
+      pullFromGithub(cfg).then(({ data }) => {
+        const remote = JSON.stringify(data);
+        if (remote !== JSON.stringify(D)) {
+          D = data; localStorage.setItem(DATA_KEY, remote); render();
+          toast('已加载仓库最新数据');
+        }
+      }).catch(() => {});
+    }
+  }
 
   $('sideNav').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]'); if (!b) return;
@@ -408,9 +438,10 @@
   }
 
   function viewExport() {
-    const cfg = getSync(), text = exportText(), ready = Boolean(cfg.token);
+    const cfg = getSync(), text = exportText(), ready = Boolean(cfg.token), st = getSyncState();
     return `<div class="card"><h3><span class="dot"></span>Git 自动同步设置</h3>
       <div class="tip ${ready ? 'ok' : 'warn'}">${ready ? '✅ 自动同步已启用：任意页面点击「添加 / 保存 / 编辑 / 删除」后，会自动提交 <code>data.js</code> 到 GitHub，约 1 分钟公网生效。图片与安装包上传也会自动存入仓库 <code>assets/uploads/</code>。' : '⚠️ 自动同步已关闭：当前修改只保存在本浏览器；点击下方「恢复内置令牌」即可开启。'}</div>
+      ${st.at ? `<div class="tip ${st.ok === false ? 'warn' : ''}">${st.ok === false ? '❌' : '✔'} 最近一次同步：${esc(st.at)}${st.sha ? ' · 提交 <code>' + esc(st.sha.slice(0, 7)) + '</code>' : ''}（仓库：<code>${esc(cfg.owner)}/${esc(cfg.repo)}</code>）</div>` : ''}
       <form id="syncForm">
         <div class="flags"><label><input type="checkbox" name="auto" ${cfg.auto ? 'checked' : ''}> 保存修改时自动同步到 Git</label></div>
         <div class="form-grid">
@@ -422,6 +453,8 @@
         <div class="inline">
           <button class="btn btn-primary" type="submit">保存同步设置</button>
           <button class="btn btn-ghost" type="button" id="syncNow">立即同步一次</button>
+          <button class="btn btn-ghost" type="button" id="pullNow">从仓库拉取最新数据</button>
+          <button class="btn btn-ghost" type="button" id="openFront">打开前台（查看最新）</button>
           ${ready ? '<button class="btn btn-ghost" type="button" id="clearToken">暂停自动同步</button>' : '<button class="btn btn-primary" type="button" id="restoreToken">恢复内置令牌</button>'}
         </div>
       </form>
@@ -609,9 +642,19 @@
         if (!cfg.token) { toast('请先恢复内置令牌或填写 GitHub 令牌', true); return; }
         localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
         toast('正在同步到 GitHub…');
-        try { await pushToGithub(cfg, 'Sync data.js from admin panel'); toast('同步成功，约 1 分钟后公网生效'); render(); }
-        catch (err) { toast('同步失败：' + err.message, true); }
+        try { const sha = await pushToGithub(cfg, 'Sync data.js from admin panel'); setSyncState(sha, true); toast('同步成功，约 1 分钟后公网生效'); render(); }
+        catch (err) { setSyncState('', false); toast('同步失败：' + err.message, true); }
       });
+      q('#pullNow').addEventListener('click', async () => {
+        const cfg = getSync();
+        if (!cfg.token) { toast('请先恢复内置令牌或填写 GitHub 令牌', true); return; }
+        try {
+          const { data } = await pullFromGithub(cfg);
+          D = data; localStorage.setItem(DATA_KEY, JSON.stringify(D));
+          toast('已从仓库拉取最新数据'); render();
+        } catch (err) { toast('拉取失败：' + err.message, true); }
+      });
+      q('#openFront').addEventListener('click', () => window.open('index.html?t=' + Date.now(), '_blank', 'noopener'));
       if (q('#clearToken')) q('#clearToken').addEventListener('click', () => {
         const cfg = getSync(); cfg.token = ''; cfg.tokenCleared = true;
         localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
