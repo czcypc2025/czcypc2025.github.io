@@ -11,10 +11,16 @@
 - APP 分类下载：分类 Tab、关键词搜索、应用卡片、详情弹窗、下载跳转与计数
 - 数据管理：`admin.html` 可在浏览器内编辑分类 / APP / 横幅并导出新的 `data.js`
 
-## 更新数据（两种方式）
+## 更新数据（自动同步，推荐）
+
+打开 `admin.html` 登录 → 「同步到 Git」→ 填写 GitHub Personal Access Token（细粒度 PAT 只需本仓库 Contents 读写权限；经典 PAT 勾选 `public_repo`）并勾选「保存修改时自动同步到 Git」→ 点「保存同步设置」。
+
+配置完成后，在管理页任意位置点击添加 / 编辑 / 删除 / 上架 / 保存横幅，都会自动把最新的 `data.js` 提交到仓库 `main` 分支，约 1 分钟后公网生效。令牌仅保存在当前浏览器 `localStorage`，不会写入公开仓库，可随时在 GitHub 吊销。
+
+也可不配置令牌，改用手动方式：
 
 1. **直接编辑 `data.js`**：修改 `window.SULIU_DATA` 中的 `site`、`banner`、`categories`、`apps`，提交到 `main` 分支，约 1 分钟后生效。
-2. **使用管理页**：打开 `admin.html` 登录编辑 → 「同步到 Git」→ 复制或下载 `data.js` → 覆盖仓库根目录同名文件并提交。
+2. **管理页导出**：编辑 → 「同步到 Git」→ 复制或下载 `data.js` → 覆盖仓库根目录同名文件并提交。
 
 ## 自定义域名
 

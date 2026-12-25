@@ -2,14 +2,53 @@
   const DATA_KEY = 'suliu_static_data_v1';
   const AUTH_KEY = 'suliu_static_auth_v1';
   const SESS_KEY = 'suliu_static_login_v1';
+  const SYNC_KEY = 'suliu_git_sync_v1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clone = o => JSON.parse(JSON.stringify(o));
   const defaults = () => clone(window.SULIU_DATA || { site: {}, banner: {}, categories: [], apps: [] });
   const getAuth = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY)) || { username: '龙叔', password: 'baomso' }; } catch { return { username: '龙叔', password: 'baomso' }; } };
+  const defaultSync = () => ({ owner: 'czcypc2025', repo: 'czcypc2025.github.io', branch: 'main', token: '', auto: true });
+  const getSync = () => { try { return Object.assign(defaultSync(), JSON.parse(localStorage.getItem(SYNC_KEY)) || {}); } catch { return defaultSync(); } };
   let D;
   try { D = JSON.parse(localStorage.getItem(DATA_KEY)) || defaults(); } catch { D = defaults(); }
-  const save = () => { localStorage.setItem(DATA_KEY, JSON.stringify(D)); toast('已保存到本地浏览器，需导出 data.js 推送到 Git 才会对公网生效'); };
+
+  function b64utf8(s) {
+    const bytes = new TextEncoder().encode(s);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+
+  async function pushToGithub(cfg, message) {
+    const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data.js`;
+    const headers = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+    const g = await fetch(url + '?ref=' + encodeURIComponent(cfg.branch || 'main'), { headers });
+    if (!g.ok) throw new Error('读取远程 data.js 失败（HTTP ' + g.status + '，请检查令牌与仓库）');
+    const gj = await g.json();
+    const r = await fetch(url, {
+      method: 'PUT', headers,
+      body: JSON.stringify({ message: message || 'Auto sync data.js from admin panel', content: b64utf8(exportText()), sha: gj.sha, branch: cfg.branch || 'main' })
+    });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      throw new Error(j.message || ('HTTP ' + r.status));
+    }
+    const rj = await r.json();
+    return rj.commit && rj.commit.sha;
+  }
+
+  const save = (msg) => {
+    localStorage.setItem(DATA_KEY, JSON.stringify(D));
+    const cfg = getSync();
+    if (cfg.auto && cfg.token) {
+      toast('已保存，正在自动同步到 GitHub…');
+      pushToGithub(cfg, msg).then(() => toast('已自动同步到 GitHub，约 1 分钟后公网生效'))
+        .catch(err => toast('自动同步失败：' + err.message + '（本地已保存，可在「同步到 Git」重试）'));
+    } else {
+      toast('已保存到本地浏览器；配置 Git 令牌后可实现自动同步');
+    }
+  };
   const nextId = list => (list.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1);
   let tab = 'apps', editAppId = 0, editCatId = 0;
 
@@ -123,9 +162,27 @@
   }
 
   function viewExport() {
-    const text = exportText();
-    return `<div class="card"><h3>把修改发布到 GitHub Pages</h3>
-      <div class="tip">在左侧完成分类 / 应用 / 横幅编辑后，把下方生成的 <code>data.js</code> 覆盖仓库根目录同名文件并提交，约 1 分钟后公网站点即更新。</div>
+    const cfg = getSync(), text = exportText();
+    const ready = Boolean(cfg.token);
+    return `<div class="card"><h3>Git 自动同步设置</h3>
+      <div class="tip">${ready ? '✅ 已配置令牌：在任意页面点击「添加/保存/编辑/删除」后，会自动提交 <code>data.js</code> 到 GitHub，约 1 分钟公网生效。' : '⚠️ 尚未配置令牌：当前修改只保存在本浏览器，需要配置令牌或手动导出 data.js 才会同步到公网。'}</div>
+      <form id="syncForm">
+        <div class="flags"><label><input type="checkbox" name="auto" ${cfg.auto ? 'checked' : ''}> 保存修改时自动同步到 Git</label></div>
+        <div class="form-grid">
+          <label><span>仓库所有者</span><input name="owner" required value="${esc(cfg.owner)}"></label>
+          <label><span>仓库名</span><input name="repo" required value="${esc(cfg.repo)}"></label>
+          <label><span>分支</span><input name="branch" value="${esc(cfg.branch || 'main')}"></label>
+        </div>
+        <label><span>GitHub Personal Access Token（仅存本浏览器，不会写入公开仓库）</span><input name="token" type="password" value="${esc(cfg.token)}" placeholder="ghp_... 或 github_pat_..." autocomplete="off"></label>
+        <div class="inline">
+          <button class="btn btn-primary" type="submit">保存同步设置</button>
+          <button class="btn" type="button" id="syncNow">立即同步一次</button>
+          ${ready ? '<button class="btn btn-danger" type="button" id="clearToken">清除令牌</button>' : ''}
+        </div>
+      </form>
+      <p class="hint" style="margin-top:12px">令牌权限：细粒度 PAT 只需选中 <code>czcypc2025.github.io</code> 仓库的「Contents: Read and write」；经典 PAT 勾选 <code>public_repo</code>。令牌可随时在 GitHub Settings → Developer settings 吊销。</p>
+    </div>
+    <div class="card"><h3>手动导出（无令牌时的兜底方式）</h3>
       <div class="inline" style="margin-bottom:14px">
         <button class="btn btn-primary" id="copyData">复制 data.js 内容</button>
         <button class="btn" id="downloadData">下载 data.js 文件</button>
@@ -185,6 +242,30 @@
       });
       q('#resetData').addEventListener('click', () => { if (confirm('确认恢复为初始示例数据？')) { D = defaults(); save(); render(); } });
     } else if (tab === 'export') {
+      q('#syncForm').addEventListener('submit', e => {
+        e.preventDefault(); const f = new FormData(e.target);
+        localStorage.setItem(SYNC_KEY, JSON.stringify({
+          owner: f.get('owner').trim(), repo: f.get('repo').trim(), branch: (f.get('branch') || 'main').trim(),
+          token: (f.get('token') || '').trim(), auto: f.get('auto') === 'on'
+        }));
+        toast('Git 同步设置已保存'); render();
+      });
+      q('#syncNow').addEventListener('click', async () => {
+        const f = new FormData(q('#syncForm'));
+        const cfg = {
+          owner: f.get('owner').trim(), repo: f.get('repo').trim(), branch: (f.get('branch') || 'main').trim(),
+          token: (f.get('token') || '').trim(), auto: f.get('auto') === 'on'
+        };
+        if (!cfg.token) { toast('请先填写 GitHub 令牌'); return; }
+        localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+        toast('正在同步到 GitHub…');
+        try { await pushToGithub(cfg, 'Sync data.js from admin panel'); toast('同步成功，约 1 分钟后公网生效'); render(); }
+        catch (err) { toast('同步失败：' + err.message); }
+      });
+      if (q('#clearToken')) q('#clearToken').addEventListener('click', () => {
+        const cfg = getSync(); cfg.token = ''; localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+        toast('令牌已从本浏览器清除'); render();
+      });
       q('#copyData').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(exportText()); toast('已复制 data.js 内容'); }
         catch { const r = document.createRange(); r.selectNodeContents(q('#codeBox')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('已选中，请按 Ctrl+C 复制'); }
