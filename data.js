@@ -182,6 +182,14 @@ window.SULIU_DATA = {
       "name": "支付宝标准版",
       "sort": 1,
       "visible": true
+    },
+    {
+      "id": 2042,
+      "parent_id": 101,
+      "level": 3,
+      "name": "安卓抖音透-懒洋洋",
+      "sort": 2,
+      "visible": true
     }
   ],
   "apps": [
@@ -319,6 +327,21 @@ window.SULIU_DATA = {
       "visible": true,
       "downloads": 0,
       "updated_at": "2026-12-26"
+    },
+    {
+      "id": 25,
+      "name": "安卓抖音透-懒洋洋",
+      "category_id": 2042,
+      "version": "41.7.0",
+      "size": "295",
+      "icon": "",
+      "download_url": "https://pan.slios.cn/%E5%AE%89%E5%8D%93%E4%BA%A7%E5%93%81%E5%8C%85/%E6%8A%96%E9%9F%B3%E7%B2%BE%E9%80%89%E9%80%8F_%E6%87%92%E6%B4%8B%E6%B4%8B_41.7.0%E9%98%B2%E4%BD%8E%E7%89%88%E6%9C%AC.apk",
+      "updated_at": "2026-12-26",
+      "summary": "安卓抖音透",
+      "desc": "安卓抖音透",
+      "recommended": true,
+      "visible": true,
+      "downloads": 0
     }
   ]
 };
