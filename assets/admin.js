@@ -65,7 +65,7 @@
             <label><span>大小</span><input name="size" value="${esc(a.size)}" placeholder="28.6 MB"></label>
             <label><span>图标图片地址（留空显示首字）</span><input name="icon" value="${esc(a.icon)}" placeholder="assets/icon.png 或 https://..."></label>
             <label><span>下载链接 / 安装包地址</span><input name="download_url" value="${esc(a.download_url)}" placeholder="https://... 或 assets/app.apk"></label>
-            <label><span>更新日期</span><input name="updated_at" value="${esc(a.updated_at || new Date().toISOString().slice(0,10))}"></label>
+            <label><span>更新日期</span><input name="updated_at" value="${esc(a.updated_at || (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); })())}"></label>
           </div>
           <label><span>一句话简介</span><input name="summary" value="${esc(a.summary)}" placeholder="展示在卡片上"></label>
           <label><span>详细说明</span><textarea name="desc" placeholder="展示在详情页">${esc(a.desc)}</textarea></label>
